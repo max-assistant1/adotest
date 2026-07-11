@@ -2,8 +2,10 @@
 
 > Global constraints these operations depend on (restated from `SKILL.md` so
 > this file is safe to open in isolation):
-> - **Pass `--detect false` on every `az boards` / `az repos` command.** All
->   commands below include it.
+> - **Pass `--detect false` and `--organization "$ORG_URL"` on every
+>   `az boards` / `az repos` command.** Do not rely on `az devops configure`
+>   defaults being set — fresh contexts (sub-agents, new sessions) may not have
+>   them. All commands below include both.
 > - **Work-item comments are HTML, not Markdown.** The discussion stores and
 >   renders HTML; Markdown is escaped and shown literally. Emit HTML comment
 >   bodies (from `workitem-templating`), and classify comments by an
@@ -20,7 +22,8 @@
 Fetch the work item's core fields as JSON.
 
 ```bash
-az boards work-item show --id <id> --detect false --output json
+az boards work-item show --id <id> --detect false \
+  --organization "$ORG_URL" --output json
 ```
 
 Read these fields from `.fields`:
@@ -110,6 +113,7 @@ discussion). Set tags at creation via `--fields "System.Tags=..."`.
 
 ```bash
 az boards work-item create --type "<type>" --detect false \
+  --organization "$ORG_URL" --project "$PROJECT" \
   --title "<title>" --description "<HTML body>" \
   --fields "System.Tags=<tag>" \
   --output json
@@ -127,14 +131,17 @@ on the **child**, pointing at the parent:
 ```bash
 # Make <child> a child of <parent>:
 az boards work-item relation add --id <child> \
-  --relation-type parent --target-id <parent> --detect false
+  --relation-type parent --target-id <parent> \
+  --detect false --organization "$ORG_URL"
 
 # Non-hierarchy link (e.g. spike --produces--> feature provenance):
 az boards work-item relation add --id <a> \
-  --relation-type related --target-id <b> --detect false
+  --relation-type related --target-id <b> \
+  --detect false --organization "$ORG_URL"
 
 # Valid relation-type names:
-az boards work-item relation list-type --detect false --query "[].name" -o tsv
+az boards work-item relation list-type --detect false \
+  --organization "$ORG_URL" --query "[].name" -o tsv
 #   Parent = System.LinkTypes.Hierarchy-Reverse
 #   Child  = System.LinkTypes.Hierarchy-Forward   Related, etc.
 ```
@@ -150,9 +157,16 @@ Enumerate a parent's child work items (a PBI's Tasks). Children are
 
 ```bash
 az boards work-item show --id <parent> --detect false \
+  --organization "$ORG_URL" \
   --expand relations --output json \
-  | python3 -c 'import sys,json; d=json.load(sys.stdin); print([r["url"].split("/")[-1] for r in d.get("relations",[]) if r["rel"]=="System.LinkTypes.Hierarchy-Forward"])'
+  | python3 -c 'import sys,json; d=json.load(sys.stdin); print([r["url"].split("/")[-1] for r in (d.get("relations") or []) if r["rel"]=="System.LinkTypes.Hierarchy-Forward"])'
 ```
+
+**Zero-relations gotcha:** when the item has no relations at all,
+`--expand relations` returns `"relations": null` (key present, value null) —
+so it must be `(d.get("relations") or [])`, not `d.get("relations", [])`;
+the default-arg form returns `None` and raises `TypeError` on iteration.
+This is exactly the case the DoR gate must handle (DoR-9: no child Tasks).
 
 (Alternative: a WIQL query via `az boards query --wiql "SELECT [System.Id] FROM
 WorkItemLinks WHERE [Source].[System.Id] = <parent> ..."`.)
@@ -163,7 +177,8 @@ Transition a work item's lifecycle state (e.g. a Task To Do → In Progress →
 Done). Use the exact state name from `list-work-item-type-states`.
 
 ```bash
-az boards work-item update --id <id> --detect false --state "In Progress"
+az boards work-item update --id <id> --detect false \
+  --organization "$ORG_URL" --state "In Progress"
 ```
 
 Unlike Tags (see `add-tag`/`remove-tag`), `--state` replaces cleanly — no
@@ -198,6 +213,7 @@ Tags are a single `; `-separated string. Parse into a set:
 
 ```bash
 az boards work-item show --id <id> --detect false \
+  --organization "$ORG_URL" \
   --query "fields.\"System.Tags\"" -o tsv
 # e.g. "review-ready; agent-ready"  →  {review-ready, agent-ready}
 # An untagged work item returns null/empty — treat as no tags.
@@ -212,6 +228,7 @@ already present is a harmless no-op:
 
 ```bash
 az boards work-item update --id <id> --detect false \
+  --organization "$ORG_URL" \
   --fields "System.Tags=<tag-to-add>"
 ```
 
@@ -227,6 +244,7 @@ removed tag(s), then PATCH:
 # Rebuild the desired final tag string (fetch fresh first to avoid clobbering
 # a concurrent human edit — e.g. never drop a human-applied 'agent-ready').
 CURRENT=$(az boards work-item show --id <id> --detect false \
+  --organization "$ORG_URL" \
   --query "fields.\"System.Tags\"" -o tsv)
 FINAL="<rebuilt '; '-joined string without the removed tags>"
 
@@ -272,7 +290,8 @@ Entra-org, not MSA, drop the `X-VSS-ForceMsaPassThrough` header.) `add-tag` does
 Append a discussion comment (used for feedback responses, completion notices):
 
 ```bash
-az boards work-item update --id <id> --detect false --discussion "<HTML body>"
+az boards work-item update --id <id> --detect false \
+  --organization "$ORG_URL" --discussion "<HTML body>"
 ```
 
 The discussion stores and renders **HTML** — pass an HTML body from

@@ -47,9 +47,13 @@ section instead.
    just cite the rule), then **stop**. Do not add or change any tag.
 4. **Idempotency on re-runs:** before posting, check whether the newest agent
    comment is already a refinement-needed comment (contains the literal token
-   `refinement-needed`) citing the same failing IDs, and the description is
-   unchanged since (`System.ChangedDate` older than that comment). If so, report
-   to the user without posting a duplicate.
+   `refinement-needed`) citing the **same failing DoR IDs as this evaluation**.
+   If so, report to the user without posting a duplicate. Do **not** condition
+   on `System.ChangedDate`: posting the gate comment itself revs the work item
+   (`ChangedDate` equals the comment's `createdDate` exactly), and tag/state
+   edits also rev it without touching the description — a date check posts a
+   duplicate on every re-run. The gate re-evaluates the DoR from the *current*
+   description anyway, so same-failing-IDs is the sufficient test.
 
 ### Waiver (human-only)
 

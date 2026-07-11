@@ -8,6 +8,13 @@ Used by the `review-workitem-pr` skill, posted via the `azure-devops`
 `pr-review-agent` — so a re-run can find its own previous verdict and update
 rather than duplicate.
 
+**Thread status:** the verdict is advisory, so post the thread with a
+**non-blocking** status (`closed` = 4 or `byDesign` = 5, per the
+`add-pr-comment` op) — an `active` (1) thread blocks merge under an "all
+comments must be resolved" branch policy, forcing the human to resolve a
+comment that needs no action. Exception: post a `REQUEST CHANGES` verdict as
+`active` — there, blocking-until-addressed is the point.
+
 ```markdown
 > 🔎 **pr-review-agent**
 

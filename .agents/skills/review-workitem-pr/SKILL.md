@@ -72,7 +72,7 @@ hunks — before judging anything.
 
 ### Step 3: Verify — three passes
 
-Use the Task tool with the `principal-engineer-reviewer` sub-agent for the
+Use the Agent tool with the `principal-engineer-reviewer` sub-agent for the
 heavy reading, instructing it to return the three verdicts below with
 file:line evidence. It runs in the **code repo**; pass the ACs, the plan
 comment text, and the diff summary inline (it cannot read ADO).

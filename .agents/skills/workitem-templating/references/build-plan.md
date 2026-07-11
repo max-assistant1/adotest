@@ -59,9 +59,10 @@ the plan is incomplete. Mark ACs derived under a dor-waiver as
   <li>&lt;Soft DoR failure carried forward, e.g. "DoR-11: no constraints recorded"&gt;</li>
 </ul>
 <p><i>Always present. If the critique ran clean, say "Adversarial critique ran;
-no findings." If it was skipped (Low complexity / High confidence), say
-"Adversarial critique skipped (Low/High)." Record any human
-<code>dor-waiver</code> here with the failing DoR IDs.</i></p>
+no findings." If it was skipped (all three mechanical checks passed — see
+build-from-workitem plan.md A1a), say "Adversarial critique skipped
+(mechanical: &lt;n&gt; files, no open questions, edge/error ACs traced)."
+Record any human <code>dor-waiver</code> here with the failing DoR IDs.</i></p>
 <h3>Documentation Impact</h3>
 <ul><li>&lt;docs expected per ado.config.yml docs_impact_paths, or "None expected"&gt;</li></ul>
 <hr>

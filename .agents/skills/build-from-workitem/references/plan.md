@@ -29,9 +29,10 @@ Summary:
   waiver is human-only — never post, request, or suggest it (same rule class as
   `agent-ready`).
 - **Idempotency:** on a re-run where the newest agent comment is already a
-  `refinement-needed` notice citing the same failing IDs and the description is
-  unchanged since (`System.ChangedDate`), report to the user instead of posting
-  a duplicate.
+  `refinement-needed` notice citing the same failing DoR IDs as this
+  evaluation, report to the user instead of posting a duplicate. (No
+  `ChangedDate` check — see `definition-of-ready.md` Gate behavior for why
+  that clause is unreliable.)
 
 This gate protects the pipeline even when a PBI was hand-written and never went
 through `refine-workitem`. Never plan against a vague PBI.
@@ -40,7 +41,7 @@ through `refine-workitem`. Never plan against a vague PBI.
 
 Pass the work item title, description, tags, type, **its child Tasks (id + title +
 description, from Step 1)**, and relevant code references to the
-`principal-engineer-reviewer` sub-agent (Task tool,
+`principal-engineer-reviewer` sub-agent (Agent tool,
 `subagent_type="principal-engineer-reviewer"`). The reviewer runs in the **code
 repo**, which does not contain `ado.config.yml` — so also pass the resolved
 `docs_impact_paths` and `verify.*` values inline (this skill has already read the
@@ -57,7 +58,9 @@ Instruct the reviewer to:
 4. Propose the minimal set of changes that satisfies the requirements.
 5. Sequence the work so each step is independently testable.
 6. Identify the tests needed (unit, integration, e2e) and where they live.
-7. Assess **complexity**:
+7. Assess **complexity** — advisory context for the human reader only; it does
+   **not** drive the A1a critique-skip decision (that is computed mechanically,
+   see A1a):
    - **Low**: Isolated change, < 3 files, clear path forward.
    - **Medium**: Multiple files/components, some design decisions, well-scoped.
    - **High**: Cross-cutting, architectural decisions, significant unknowns.
@@ -94,9 +97,26 @@ awareness but not action → the plan's **Reviewed Risks** section, attributed
 explicitly — `Adversarial critique ran; no findings.` — so a reader can
 distinguish "clean" from "skipped".
 
-**Cost rule (deterministic):** skip A1a only when the draft plan rates
-**Complexity: Low and Confidence: High**; then Reviewed Risks records
-`Adversarial critique skipped (Low/High).` Never skip it under a `dor-waiver`.
+**Cost rule (mechanical — computed by the orchestrator from the draft plan
+artifact, never taken from the reviewer's self-graded rating):** skip A1a only
+when **all three** checks pass:
+
+1. **File count** — the files named in the plan's scope/implementation steps
+   number **fewer than 3**. Count them yourself from the plan text; do not
+   accept the reviewer's summary count.
+2. **No open questions** — the plan's Reviewed Risks (and any risks/unknowns
+   prose) contains **no stakeholder question or unresolved decision** (no item
+   phrased as a question, marked "needs stakeholder input", or deferring a
+   probe/decision).
+3. **Coverage traced** — every `[edge]` and `[error]` AC on the work item has
+   a row in the AC-Traceability table.
+
+If any check fails, or cannot be evaluated from the plan text, **run the
+critique**. The reviewer's Complexity/Confidence self-rating is advisory
+context only — a plan that rates itself Low while failing a check above still
+gets critiqued. When skipped, Reviewed Risks records
+`Adversarial critique skipped (mechanical: <n> files, no open questions,
+edge/error ACs traced).` Never skip it under a `dor-waiver`.
 
 ### A2: Post the Plan Comment
 
@@ -108,7 +128,9 @@ comment, edited in place as the plan evolves.
 
 ### A3: Add the `review-ready` Tag
 
-Use the `azure-devops` skill's `add-tag` op to add `review-ready`. An `add-tag`
+Use the `azure-devops` skill's `add-tag` op to add `review-ready`. The tag may
+already be present (e.g. applied by `refine-workitem` at creation) — the union
+add is then a harmless no-op. An `add-tag`
 is a simple `--fields` **union add** — pass only the tag itself, no fetch-rebuild.
 (Only tag *removal* is read-modify-write, via the REST `op: replace` path — see
 `azure-devops` `remove-tag`.)

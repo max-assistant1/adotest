@@ -36,8 +36,10 @@ so keep them in mind before opening any reference file.
 - **Disable auto-detect.** `az boards` / `az repos` try to infer the org/project
   from the current git remote and print a warning (or fail) when the remote is
   not an Azure DevOps URL — common when the code repo is elsewhere. Pass
-  `--detect false` on every `az boards` / `az repos` command; it then uses the
-  configured defaults. All commands below include it.
+  `--detect false` on every `az boards` / `az repos` command — and pass
+  `--organization "$ORG_URL"` explicitly rather than relying on
+  `az devops configure` defaults, which fresh contexts (sub-agents, new
+  sessions) may not have set. All commands below include both.
 - **Work-item comments are HTML, not Markdown.** The discussion stores and
   renders HTML. Markdown (`> `, `**`, `##`) is escaped and shown literally. The
   `workitem-templating` skill therefore emits **HTML** comment bodies, and

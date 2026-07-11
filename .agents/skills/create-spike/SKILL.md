@@ -89,7 +89,7 @@ client is too aggressive") — start investigating.
 
 ## Step 2: Deep Codebase Investigation
 
-The core of the skill. Use the Task tool with the `principal-engineer-reviewer`
+The core of the skill. Use the Agent tool with the `principal-engineer-reviewer`
 sub-agent to perform a thorough investigation that maps the problem to code,
 assesses feasibility, and surfaces risks. The full reviewer-prompt spec (what to
 instruct it to return, what makes a good prompt, and what to do with the

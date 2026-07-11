@@ -7,10 +7,10 @@
 > repo**, which does **not** contain `ado.config.yml`; pass any config-derived
 > values (e.g. `docs_impact_paths`) inline.
 
-Use the Task tool with the `principal-engineer-reviewer` sub-agent:
+Use the Agent tool with the `principal-engineer-reviewer` sub-agent:
 
 ```
-Task tool with subagent_type="principal-engineer-reviewer"
+Agent tool with subagent_type="principal-engineer-reviewer"
 ```
 
 ## What the reviewer must be instructed to do

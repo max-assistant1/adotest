@@ -270,3 +270,40 @@ string-vs-integer shape quirk worth one doc line; APPROVE vs APPROVE WITH
 NOTES boundary undefined when only soft notes exist (reviewer chose WITH
 NOTES — reasonable); skill says "Task tool" where the harness names it
 "Agent tool" (resolved cleanly; cosmetic).
+
+### Phase 9 — human review discussion (design questions raised)
+
+**F8 — Task re-slicing after planning has no owner. [skills:
+build-from-workitem/references/plan.md A1-2a + refine-workitem/SKILL.md
+Step 5]**
+- **Raised by:** human question "tasks get created before the refinement —
+  is that logical?" during Phase 9 review.
+- **Gap:** refine-workitem creates child Tasks at refinement time (as DoR-9
+  contract slices — defensible), but plan.md A1 step 2a only says a
+  plan/Task mismatch should be "called out explicitly (the decomposition
+  may need revising)" — no owner, procedure, or moment to actually revise.
+  A plan that disagrees with the slicing proceeds to build against stale
+  Tasks; Task-level board state becomes fiction.
+- **Proposed fix:** Branch A reconciliation step: if A1 proposes a
+  re-slice, the plan comment carries a "Proposed Task changes" section;
+  after human plan approval (same agent-ready review), the agent
+  edits/creates Tasks accordingly before building. refine-workitem states
+  Tasks are provisional until plan approval.
+
+**F9 — refine-workitem always produces exactly one PBI; no split path for
+complex spikes. [skill: refine-workitem/SKILL.md Steps 2/5; possibly
+definition-of-ready.md]**
+- **Raised by:** human question "will a really complex spike create
+  multiple PBIs, or always one?"
+- **Gap:** the skill is singular throughout ("the buildable unit"); no DoR
+  item caps size, so an oversized spike yields one monster PBI that passes
+  DoR; the Feature tier is documented in azure-devops ops but never
+  created by any skill. Interrogation batching (≤4 questions) breaks when
+  multiple independent decision-sets are crammed into one round.
+- **Proposed fix:** Step 2 right-size check with split heuristics ("and"
+  between capabilities in the Story; >10-12 draft ACs; >5 slices; more
+  than one independent decision-set for interrogation) → on split: create
+  a Feature under the spike, fully refine the first PBI now, create
+  siblings as stubs (Story + non-goals, no review-ready tag) or list them
+  as follow-ups on the Feature. build-from-workitem stays one-PBI-at-a-time.
+  Optionally a Soft DoR item: "right-sized — one decision-set per PBI."

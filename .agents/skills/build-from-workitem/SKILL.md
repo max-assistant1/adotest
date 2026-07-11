@@ -45,7 +45,10 @@ it means the value configured under `tags.*`.
   `uv run …` there fails `command not found`. Resolve the binary from the example's
   mise and invoke it in the code repo, e.g.
   `UV=$(cd <example-dir> && mise which uv); (cd <code-repo> && "$UV" run …)`. Do
-  this for the Step 10 verify run and any per-Task checks.
+  this for the Step 10 verify run and any per-Task checks. The split cuts both
+  ways: the pinned `az` lives in *this example's* mise env, so `az` (even via
+  `mise exec -- az`) fails from the code repo — run every `az` command from the
+  example dir, per the "all `az` runs from the example dir" rule above.
 
 ## Provenance: spike → feature → buildable unit → tasks
 

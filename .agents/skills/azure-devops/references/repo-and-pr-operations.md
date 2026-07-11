@@ -2,8 +2,10 @@
 
 > Global constraints these operations depend on (restated from `SKILL.md` so
 > this file is safe to open in isolation):
-> - **Pass `--detect false` on every `az boards` / `az repos` command.** All
->   commands below include it.
+> - **Pass `--detect false` and `--organization "$ORG_URL"` on every
+>   `az boards` / `az repos` command.** Do not rely on `az devops configure`
+>   defaults being set — fresh contexts (sub-agents, new sessions) may not have
+>   them. All commands below include both.
 > - **PR descriptions render Markdown** (unlike work-item comments, which are
 >   HTML) — the `workitem-templating` PR body stays Markdown.
 > - **A PR's `.url` is the API URL, not the human-facing web URL.** Construct
@@ -44,6 +46,7 @@ git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"
 # Existing active PR already linked to this work item
 az repos pr list \
   --repository "$REPO" --status active --detect false \
+  --organization "$ORG_URL" --project "$PROJECT" \
   --query "[?contains(to_string(workItemRefs[].id), '<id>')].{id:pullRequestId,title:title,url:url}" \
   --output json
 ```
@@ -60,6 +63,7 @@ az repos pr create \
   --source-branch "<branch>" \
   --target-branch main \
   --detect false \
+  --organization "$ORG_URL" --project "$PROJECT" \
   --title "<conventional-commit title>" \
   --description "<PR body from workitem-templating>" \
   --work-items <id> \
@@ -87,10 +91,12 @@ Fetch a PR's core fields, its linked work items, and its diff:
 
 ```bash
 # Core fields: sourceRefName, targetRefName, status, lastMergeSourceCommit
-az repos pr show --id <prId> --detect false --output json
+az repos pr show --id <prId> --detect false \
+  --organization "$ORG_URL" --output json
 
 # Linked work items (ids)
-az repos pr work-item list --id <prId> --detect false --output json
+az repos pr work-item list --id <prId> --detect false \
+  --organization "$ORG_URL" --output json
 
 # The diff — fetch and diff locally in the code repo (three-dot: changes on the
 # source branch relative to the merge base):
@@ -116,6 +122,8 @@ az devops invoke \
 
 Each `.value[]` thread has `id` and `comments[]` (`id`, `content` — Markdown).
 Same `7.1-preview` api-version caveat as the work-item Comments API.
+**Validated live:** the route accepts the repository *name* as `repositoryId`
+(no GUID lookup needed).
 
 ### op: add-pr-comment
 
@@ -124,7 +132,8 @@ and the `review-workitem-pr` verdict. PR comments render Markdown (unlike
 work-item comments). Create a new thread via REST:
 
 ```bash
-# body.json: {"comments":[{"parentCommentId":0,"content":"<markdown>","commentType":1}],"status":1}
+# body.json: {"comments":[{"parentCommentId":0,"content":"<markdown>","commentType":1}],"status":4}
+# status 4 = closed (non-blocking) — see the thread-status note below.
 az devops invoke \
   --organization "$ORG_URL" \
   --area git --resource pullRequestThreads \
@@ -134,6 +143,16 @@ az devops invoke \
   --in-file body.json \
   --output json
 ```
+
+**Thread `status` semantics (choose deliberately):** `1` (`active`) means
+unresolved and **blocks merge under an "all comments must be resolved" branch
+policy**. Advisory comments no human needs to act on — the review verdict, the
+E2E attestation — should post with a non-blocking status: `4` (`closed`) or
+`5` (`byDesign`). Use `1` (`active`) only when the comment genuinely requires
+a human response (e.g. a `REQUEST CHANGES` verdict). Response-shape quirk
+(validated live): the POST echoes `status` and `commentType` back as *strings*
+(`"closed"`, `"text"`), not the integers sent — don't assert on integers when
+parsing the response.
 
 To **update in place** (found via `list-pr-threads` by marker token), PATCH the
 comment inside its thread:
@@ -152,9 +171,11 @@ az devops invoke \
 
 Write bodies to a temp file first (avoids shell-quoting issues).
 
-> **Not yet validated against a live org** (unlike the work-item ops above). If
-> `--resource pullRequestThreadComments` fails to route, fall back to posting a
-> fresh thread via `pullRequestThreads` and note the duplication.
+> **Validation status:** the `pullRequestThreads` GET and POST above are
+> validated against a live org (worked first try). The
+> `pullRequestThreadComments` PATCH is **not yet validated** — if it fails to
+> route, fall back to posting a fresh thread via `pullRequestThreads` and note
+> the duplication.
 
 ### op: report-urls
 
