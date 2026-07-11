@@ -1,0 +1,63 @@
+# Build-Plan Comment
+
+Format: **HTML** (work-item comment). See SKILL.md for the HTML-vs-Markdown rule.
+
+The implementation plan lives in a **single comment**, edited in place as it
+evolves (via the `azure-devops` skill's `edit-comment` op). Keep the full
+revision history in the footer.
+
+```html
+<blockquote>🏗️ <b>build-plan</b></blockquote>
+<h2>Implementation Plan</h2>
+<p>
+  <b>Work item type:</b> <code>&lt;feat|fix|refactor|chore|perf|docs&gt;</code><br>
+  <b>Complexity:</b> &lt;Low|Medium|High&gt;<br>
+  <b>Confidence:</b> &lt;High — clear path | Medium — some unknowns | Low — needs discussion&gt;
+</p>
+<h3>Provenance</h3>
+<p>Spike #&lt;id&gt; (investigation) → Feature #&lt;id&gt; (outcome) → <b>this #&lt;id&gt;</b> (build target) → Tasks #&lt;id&gt;/#&lt;id&gt;/… &nbsp;<i>(omit any tier that doesn't exist)</i></p>
+<h3>Summary</h3>
+<p>&lt;2-3 sentences describing what will be built/changed and the approach&gt;</p>
+<h3>Scope</h3>
+<ul>
+  <li><code>&lt;file1&gt;</code>: &lt;what changes and why&gt;</li>
+  <li><code>&lt;file2&gt;</code>: &lt;what changes and why&gt;</li>
+</ul>
+<h3>Implementation Steps</h3>
+<ol>
+  <li>&lt;step 1 — independently testable&gt; <i>(Task #&lt;id&gt;)</i></li>
+  <li>&lt;step 2&gt; <i>(Task #&lt;id&gt;)</i></li>
+</ol>
+<h3>Child Tasks</h3>
+<ul>
+  <li>Task #&lt;id&gt; — &lt;title&gt; → Step &lt;n&gt;</li>
+  <li>Task #&lt;id&gt; — &lt;title&gt; → Step &lt;n&gt;</li>
+</ul>
+<p><i>Each Task is an independently testable slice; the build implements them one
+at a time, driving each Task To&nbsp;Do → In&nbsp;Progress → Done, and gates the
+PR on all Tasks being Done. (Omit this section if the unit has no child Tasks.)</i></p>
+<h3>Test Plan</h3>
+<ul>
+  <li><b>Unit tests:</b> &lt;what will be tested and where the tests live&gt;</li>
+  <li><b>Integration tests:</b> &lt;what, or "N/A" with rationale&gt;</li>
+  <li><b>E2E tests:</b> &lt;what, or "N/A" with rationale&gt;</li>
+</ul>
+<h3>Risks &amp; Open Questions</h3>
+<ul><li>&lt;risk or unknown that may need human input&gt;</li></ul>
+<h3>Documentation Impact</h3>
+<ul><li>&lt;docs expected per ado.config.yml docs_impact_paths, or "None expected"&gt;</li></ul>
+<hr>
+<p><i>Revision 1 — initial plan</i></p>
+```
+
+On later revisions, prepend new revision lines above the older ones in the
+footer:
+
+```html
+<hr>
+<p>
+  <i>Revision &lt;N&gt; — &lt;brief description of what changed&gt;</i><br>
+  <i>Revision &lt;N-1&gt; — &lt;previous change&gt;</i><br>
+  <i>Revision 1 — initial plan</i>
+</p>
+```

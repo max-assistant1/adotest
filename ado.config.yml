@@ -1,0 +1,34 @@
+# Azure DevOps agentic workflow — shared configuration
+#
+# This is the single genericization seam. All three skills
+# (build-from-workitem, azure-devops, workitem-templating) read from here.
+# Fill it in once for your organization, project, and repository.
+
+# ── Connection ──────────────────────────────────────────────────────────────
+organization: https://dev.azure.com/max-assistant1   # your ADO org URL
+project: max-assistant                            # ADO project name
+repository: max-assistant                     # Azure Repos Git repository name
+
+# ── State tags (analogue of GitHub state:* labels) ──────────────────────────
+# These are free-form work-item Tags. The `agent_ready` tag is the HUMAN-ONLY
+# gate: an agent must never apply it. See build-from-workitem.
+tags:
+  triage_needed: triage-needed
+  review_ready: review-ready
+  agent_ready: agent-ready       # HUMAN-ONLY — authorizes a build
+  in_progress: in-progress
+  pr_opened: pr-opened
+
+# ── Verification (replaces OpenShell's hardcoded `mise run …`) ──────────────
+verify:
+  # Command that runs lint + format + unit tests. Must exit non-zero on failure.
+  # Runs in the code repo (max-assistant clone), a uv-managed Python project.
+  precommit: "uv run ruff check src tests && uv run ruff format --check src tests && uv run pytest -q"
+  # Optional end-to-end command. Leave "" to disable the E2E phase entirely.
+  e2e: ""
+  # If any changed path matches one of these globs, the E2E phase runs.
+  e2e_trigger_paths: []
+
+# ── Documentation-impact paths (analogue of gateway-config.mdx check) ───────
+# If a build touches any of these paths, the plan must include a docs update.
+docs_impact_paths: []

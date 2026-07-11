@@ -1,0 +1,3 @@
+# Project-local toolchain and Azure state (contains credentials after az login)
+.venv/
+.azure/

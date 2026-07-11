@@ -1,0 +1,33 @@
+# Isolated toolchain for the ADO agentic example.
+# `mise install` provisions Python + uv; `mise run setup-az` installs the
+# Azure CLI and the azure-devops extension into a project-local venv.
+
+[tools]
+python = "3.12"
+uv = "latest"
+
+[env]
+# Auto-create and activate a project-local venv.
+_.python.venv = { path = "{{config_root}}/.venv", create = true }
+
+# Keep az config, credentials, and extensions inside the project (not ~/.azure).
+AZURE_CONFIG_DIR = "{{config_root}}/.azure"
+AZURE_EXTENSION_DIR = "{{config_root}}/.azure/cliextensions"
+
+[tasks.setup-az]
+description = "Install azure-cli + azure-devops extension into the local venv"
+run = [
+  # Pin the version: an unpinned resolve backtracks to an ancient (py3.7-era)
+  # release because the latest's pinned deps don't resolve cleanly. Notes:
+  #   --prerelease=allow  azure-cli pins a pre-release dep (azure-batch b1)
+  #   setuptools<80       az launcher imports pkg_resources (dropped in 80+)
+  #   pip                 `az extension add` shells out to `python -m pip`,
+  #                       which a uv-created venv does not include by default
+  "uv pip install --prerelease=allow 'setuptools<80' pip 'azure-cli==2.88.0'",
+  "az extension add --name azure-devops --only-show-errors",
+  "az version",
+]
+
+[tasks.login]
+description = "Sign in with Entra ID and point the CLI at your ADO org/project"
+run = "az login"
