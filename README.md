@@ -9,9 +9,11 @@ work items + Azure Repos), keeping the same file structure and skill split.
 - `ado.config.yml` — the single config seam (org/project/repo, state tags,
   verify commands). Fill this in first.
 - `.agents/skills/`
+  - `create-spike/` — investigates a problem and creates a Spike work item
+    (prequel to `build-from-workitem`).
   - `build-from-workitem/` — orchestrator (state machine over a work item).
   - `azure-devops/` — integration layer (the only skill that runs `az`).
-  - `workitem-templating/` — comment markers and PR/comment bodies.
+  - `workitem-templating/` — comment markers and PR/comment/work-item bodies.
 
 ## Getting started
 

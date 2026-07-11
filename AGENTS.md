@@ -12,17 +12,21 @@ concerns so each can evolve independently:
 
 | Skill | Concern | Responsibility |
 | --- | --- | --- |
+| `create-spike` | Orchestration (the "when") | Investigates a plain-language problem via `principal-engineer-reviewer`, then creates a **Spike** work item with the findings. Prequel to `build-from-workitem`. Delegates all tracker calls and content to the two skills below. |
 | `build-from-workitem` | Orchestration (the "when") | Stateful state machine over a work item's tags + comments. Delegates all tracker calls and content to the two skills below. |
 | `azure-devops` | Integration (the "how") | The only skill that runs `az`. Fetch/update work items, read/write tags, add/edit comments, detect conflicts, create linked PRs, resolve identity. |
-| `workitem-templating` | Templating (the "what") | Comment markers, build-plan body, feedback/completion comments, E2E attestation, PR title/body, branch naming. No tracker calls. |
+| `workitem-templating` | Templating (the "what") | Comment markers, Spike work-item body, build-plan body, feedback/completion comments, E2E attestation, PR title/body, branch naming. No tracker calls. |
 
 ## Workflow Chain
 
+- **Spike path:** `create-spike` investigates a plain-language problem → calls
+  `azure-devops` to create a **Spike** work item → calls `workitem-templating`
+  for the work-item body. Its output feeds the build path.
 - **Build path:** `build-from-workitem` orchestrates → calls `azure-devops` for
   every ADO operation → calls `workitem-templating` for every posted comment and
   PR body.
 
-Triage, spike, and security chains are out of scope for this example.
+Triage and security chains are out of scope for this example.
 
 ## State Model
 

@@ -35,9 +35,11 @@ HANDLE=$(az account show --query user.name -o tsv \
 Before building, check for an in-flight branch or PR for this work item.
 
 ```bash
-# Existing remote branch referencing the work-item id
+# Existing remote branch referencing the work-item id. Anchor the match to the
+# `<prefix>/<id>-` branch convention — a bare `grep -i "<id>"` false-positives on
+# any branch that merely contains the digits (e.g. `feat/1123-…` for id 11).
 git fetch origin
-git branch -r | grep -i "<id>"
+git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"
 
 # Existing active PR already linked to this work item
 az repos pr list \

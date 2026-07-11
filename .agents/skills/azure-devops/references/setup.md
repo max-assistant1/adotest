@@ -95,8 +95,10 @@ in the repo's local `.git/config`. (For an Entra-org, not MSA, drop the
 ### Verify auth before doing anything
 
 ```bash
-az account show --query user.name -o tsv        # confirms az login
-az devops project show --project "$PROJECT" -o none && echo "ADO reachable"
+az account show --query user.name -o tsv        # confirms az login (no --detect)
+# --detect false suppresses the spurious "no Azure DevOps remote was found"
+# warning when this runs from a non-ADO cwd (e.g. the skills/example dir).
+az devops project show --project "$PROJECT" --detect false -o none && echo "ADO reachable"
 ```
 
 If either fails, stop and report that ADO is not reachable / not authenticated.

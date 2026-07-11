@@ -1,14 +1,14 @@
 ---
 name: workitem-templating
-description: The content templates for the ADO agentic build workflow — comment markers, the build-plan comment, feedback responses, the completion comment, the E2E attestation, PR title and body, and branch naming. Pure content; contains no Azure DevOps calls. Trigger keywords - build plan template, work item comment template, PR body template, agent comment marker, build plan format.
+description: The content templates for the ADO agentic build workflow — comment markers, the Spike work-item body, the build-plan comment, feedback responses, the completion comment, the E2E attestation, PR title and body, and branch naming. Pure content; contains no Azure DevOps calls. Trigger keywords - build plan template, work item comment template, spike work item body, PR body template, agent comment marker, build plan format.
 ---
 
 # Work Item Templating
 
 This skill owns **all content** the ADO build workflow posts: comment markers,
-the build-plan body, feedback/completion comments, the E2E attestation, and the
-PR title/body. It contains **no tracker calls** — the `azure-devops` skill posts
-whatever this skill produces.
+the Spike work-item body, the build-plan body, feedback/completion comments, the
+E2E attestation, and the PR title/body. It contains **no tracker calls** — the
+`azure-devops` skill posts whatever this skill produces.
 
 The orchestrator (`build-from-workitem`) decides *when* to use each template;
 this skill decides *what the content looks like*. The full template bodies live
@@ -62,6 +62,7 @@ Open the reference for the template you need — don't load them all:
 
 | When you're… | Use | Reference |
 | --- | --- | --- |
+| Creating a Spike work item from an investigation | Spike work-item body (HTML, description — no marker) | [spike-work-item.md](references/spike-work-item.md) |
 | Posting or revising the implementation plan | Build-plan comment (HTML, plan marker) | [build-plan.md](references/build-plan.md) |
 | Responding to human feedback, or posting the completion notice | Feedback / completion comments (HTML, conversation marker) | [feedback-and-completion.md](references/feedback-and-completion.md) |
 | Recording that local E2E tests passed | E2E attestation (Markdown, on the PR) | [e2e-attestation.md](references/e2e-attestation.md) |

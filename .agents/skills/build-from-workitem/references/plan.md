@@ -46,7 +46,9 @@ op. This is the canonical plan comment, edited in place as the plan evolves.
 
 ### A3: Add the `review-ready` Tag
 
-Use the `azure-devops` skill's `add-tag` op to add `review-ready` (remember:
-tag writes are read-modify-write).
+Use the `azure-devops` skill's `add-tag` op to add `review-ready`. An `add-tag`
+is a simple `--fields` **union add** — pass only the tag itself, no fetch-rebuild.
+(Only tag *removal* is read-modify-write, via the REST `op: replace` path — see
+`azure-devops` `remove-tag`.)
 
 Report to the user that the plan has been posted and is awaiting review. Stop.

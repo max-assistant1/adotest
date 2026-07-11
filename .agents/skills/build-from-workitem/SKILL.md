@@ -36,9 +36,16 @@ it means the value configured under `tags.*`.
 - **The code repo is a *separate* directory from this example** (which holds the
   skills + `ado.config.yml`). All `az` runs from the example dir; all git/verify
   runs from the code repo. `verify.precommit` must be a **real command that is
-  green on a clean checkout** and whose toolchain (e.g. `uv`, `npm`) is on `PATH`
-  in the code repo — smoke-run it once before building. A placeholder or missing
+  green on a clean checkout** and whose toolchain (e.g. `uv`, `npm`) is reachable
+  when verify runs — smoke-run it once before building. A placeholder or missing
   command means Step 10 can never pass; stop and report rather than build blind.
+- **Toolchain PATH across the two-directory split.** If the verify toolchain is
+  provisioned by *this example's* mise env (this repo's `mise.toml` pins `uv`), it
+  is **not** on `PATH` in the code repo, which has no mise config — a bare
+  `uv run …` there fails `command not found`. Resolve the binary from the example's
+  mise and invoke it in the code repo, e.g.
+  `UV=$(cd <example-dir> && mise which uv); (cd <code-repo> && "$UV" run …)`. Do
+  this for the Step 10 verify run and any per-Task checks.
 
 ## Provenance: spike → feature → buildable unit → tasks
 

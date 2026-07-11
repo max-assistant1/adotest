@@ -78,6 +78,14 @@ unit, and the Task's Done transition lines up with its commit — cleaner ADO
 provenance than one squashed commit. (A buildable unit with no child Tasks is a
 single implicit slice: implement it, then proceed.)
 
+**Keep each Task's tests independent.** Because Task 9a re-verifies each slice on
+its own, a Task's tests must exercise only what that Task delivers — import at the
+granularity the Task provides, not a later Task's surface. E.g. if one Task adds a
+helper and a *later* Task exports it from the package, the helper Task's tests
+should import from the module (`from pkg.module import helper`), and the
+package-level import (`from pkg import helper`) belongs to the export Task. Otherwise
+an early Task's check fails until a later Task lands, breaking the slice invariant.
+
 Read the relevant source files before making changes.
 
 ### Step 9: Write Tests
@@ -115,7 +123,11 @@ phase**.
 #### Phase 1: Pre-commit (unit tests + lint + format)
 
 ```bash
-# verify.precommit from ado.config.yml
+# verify.precommit from ado.config.yml — run in the code repo.
+# If the toolchain comes from this example's mise env, resolve it first (see
+# SKILL.md Prerequisites, "Toolchain PATH across the two-directory split"):
+#   UV=$(cd <example-dir> && mise which uv)
+#   (cd <code-repo> && "$UV" run <lint/format/unit-test command>)
 <your lint/format/unit-test command>
 ```
 
@@ -206,6 +218,11 @@ REST `op: replace` path with a `vso.work_write` PAT — a shorter `--fields` wri
 will *not* remove them. Always re-read fresh tags first and **preserve the
 human-applied `agent-ready`** in the rebuilt string; never drop it.
 
+Since this step both adds and removes, the simplest path is a **single**
+`op: replace` to the final rebuilt string (here `agent-ready; pr-opened`): the
+replace sets the whole Tags value, so it drops `in-progress`/`review-ready` and
+adds `pr-opened` in one call — no separate union add needed.
+
 #### Report
 
 Report the PR web URL and the work-item URL (via the `azure-devops` skill's
@@ -218,8 +235,9 @@ Report the PR web URL and the work-item URL (via the `azure-devops` skill's
 If the `in-progress` tag is present, the skill was previously started but may not
 have completed.
 
-1. Check for an existing branch matching the work-item ID
-   (`git branch -r | grep -i "<id>"`).
+1. Check for an existing branch matching the work-item ID, anchored to the
+   `<prefix>/<id>-` convention so a bare digit match doesn't false-positive
+   (`git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"`).
 2. If found, check it out and inspect state (uncommitted? committed but not
    pushed? pushed but no PR?).
 3. Resume from the appropriate step (9, 10, 12, or 13).

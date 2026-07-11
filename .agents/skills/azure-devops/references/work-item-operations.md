@@ -68,8 +68,11 @@ Hierarchy / type mapping per process (container → buildable unit → leaf):
 | **Agile** | Feature | **User Story** | Task |
 | **Basic** | Epic | **Issue** | Task |
 
-There is **no `Spike` type** in any stock process — model a spike as the
-buildable unit (PBI / User Story / Issue) **tagged `spike`**. Same `7.1-preview`
+No stock process (Basic / Agile / Scrum) ships a **`Spike`** type. A project
+**may add one as a custom type**, though — always trust `list-work-item-types`,
+not the stock table. If `Spike` is present, the `create-spike` skill creates
+work items of that type directly; if it is absent, model a spike as the buildable
+unit (PBI / User Story / Issue) **tagged `spike`** instead. Same `7.1-preview`
 api-version caveat as `fetch-comments`.
 
 ### op: list-work-item-type-states
@@ -91,8 +94,14 @@ Validated state workflows:
 | Type (Scrum) | States |
 | --- | --- |
 | Task | **To Do → In Progress → Done** (→ Removed) |
-| Product Backlog Item / Feature | New → Approved → Committed → Done |
+| Product Backlog Item | New → Approved → Committed → Done (→ Removed) |
+| Feature | New → In Progress → Done (→ Removed) |
 | Task (Agile) | New → Active → Closed |
+
+Note the **PBI and Feature workflows differ** (Feature has no Approved/Committed) —
+another reason to detect states per type rather than assume. This build flow drives
+only child **Task** states; the buildable unit's and Feature's states are left to the
+board's PR-completion policy.
 
 ### op: create-work-item
 
