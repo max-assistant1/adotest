@@ -14,8 +14,8 @@ so each can evolve independently:
 | Skill | Concern | Responsibility |
 | --- | --- | --- |
 | `create-spike` | Orchestration (the "when") | Investigates a plain-language problem via `principal-engineer-reviewer`, then creates a **Spike** work item with the findings. Prequel to `refine-workitem`. Delegates all tracker calls and content to the two layer skills. |
-| `refine-workitem` | Orchestration (the "when") | Turns a reviewed Spike into the **buildable unit** + child Tasks: one interrogation round with the human, testable `AC-n` acceptance criteria, Definition-of-Ready self-check. Prequel to `build-from-workitem`. |
-| `build-from-workitem` | Orchestration (the "when") | Stateful state machine over a work item's tags + comments: DoR gate → plan (+ adversarial critique, AC traceability) → human `agent-ready` gate → build → verify → PR. Delegates all tracker calls and content to the two layer skills. |
+| `refine-workitem` | Orchestration (the "when") | Turns a reviewed Spike into the **buildable unit** + child Tasks: one interrogation round with the human, testable `AC-n` acceptance criteria, Definition-of-Ready self-check. Splits an oversized spike into a container Feature + sibling PBI stubs, refining one PBI at a time. Prequel to `build-from-workitem`. |
+| `build-from-workitem` | Orchestration (the "when") | Stateful state machine over a work item's tags + comments: DoR gate → plan (+ adversarial critique, AC traceability, proposed Task changes) → human `agent-ready` gate → Task reconciliation → build → verify → PR. Delegates all tracker calls and content to the two layer skills. |
 | `review-workitem-pr` | Orchestration (the "when") | Fresh-session, advisory review of a PR against its work item's ACs and the approved plan; posts a verdict comment on the PR. Never merges, never tags. |
 | `pipeline-retro` | Orchestration (the "when") | Learning loop: maps an escaped defect or human correction to the pipeline file that let it through and proposes the minimal edit (human-approved, via PR). |
 | `azure-devops` | Integration (the "how") | The only skill that runs `az`. Fetch/update work items, read/write tags, add/edit comments, hierarchy/provenance links, detect conflicts, create linked PRs, PR threads/comments, resolve identity. |
@@ -29,8 +29,10 @@ so each can evolve independently:
   blanks → creates the buildable unit (testable ACs, Definition-of-Ready
   record) + child Tasks, linked to the spike.
 - **Build path:** `build-from-workitem` gates on the Definition of Ready, plans
-  (with adversarial critique + AC-traceability table), waits for the human-only
-  `agent-ready` tag, builds Task by Task, verifies, opens the linked PR.
+  (with adversarial critique + AC-traceability table + proposed Task changes —
+  the child Tasks are provisional until plan approval), waits for the human-only
+  `agent-ready` tag, reconciles the Tasks per the approved plan, builds Task by
+  Task, verifies, opens the linked PR.
 - **Review path:** `review-workitem-pr` (fresh session) posts an advisory
   verdict on the PR against the ACs and plan. The human merges.
 - **Retro path:** `pipeline-retro` feeds escaped defects and human corrections

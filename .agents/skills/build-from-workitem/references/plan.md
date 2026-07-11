@@ -51,8 +51,24 @@ Instruct the reviewer to:
 1. Read the description thoroughly and identify what must change in the codebase.
 2. Map the requirements to existing code — read the relevant source files.
 2a. **Map the implementation steps onto the child Tasks** — ideally one step per
-    Task, in Task order. If a Task has no corresponding change, or a needed change
-    has no Task, call it out explicitly (the decomposition may need revising).
+    Task, in Task order. The Tasks are `refine-workitem`'s *contract slices*,
+    provisional until plan approval; this step is where the slice invariant
+    (independently implementable, independently testable) first meets real code.
+    Record every mismatch as an entry in the plan's **Proposed Task Changes**
+    section (template in `workitem-templating` `build-plan.md`): a needed change
+    with no Task → `add`, a Task whose slice boundary is wrong → `edit #<id>`, a
+    Task with no corresponding change → `remove #<id>`. If the slicing survives
+    contact with the code, the section's single entry is
+    `Task decomposition confirmed against code.` — never omit it, so a reader can
+    distinguish "confirmed" from "never checked". Human plan approval
+    (`agent-ready`) authorizes the changes; Branch C applies them (build.md
+    Step 7a) before implementing.
+    **Scope guard — re-split is not a Task change.** If the mismatch is really
+    that the work item carries more than one buildable unit (the plan-time
+    analogue of `refine-workitem` Step 2a's split heuristics), do not propose
+    Task changes for it: post the **Refinement-Needed comment** (as in A0,
+    citing DoR-13) and **stop** — the re-split belongs to `refine-workitem`.
+    Reconciliation edits slices; it never restructures the backlog.
 3. Determine the **work-item type** for the branch/commit prefix — one of:
    `feat`, `fix`, `refactor`, `chore`, `perf`, `docs`.
 4. Propose the minimal set of changes that satisfies the requirements.
@@ -99,7 +115,7 @@ distinguish "clean" from "skipped".
 
 **Cost rule (mechanical — computed by the orchestrator from the draft plan
 artifact, never taken from the reviewer's self-graded rating):** skip A1a only
-when **all three** checks pass:
+when **all four** checks pass:
 
 1. **File count** — the files named in the plan's scope/implementation steps
    number **fewer than 3**. Count them yourself from the plan text; do not
@@ -110,19 +126,24 @@ when **all three** checks pass:
    probe/decision).
 3. **Coverage traced** — every `[edge]` and `[error]` AC on the work item has
    a row in the AC-Traceability table.
+4. **Slicing confirmed** — the plan's Proposed Task Changes section reads
+   `Task decomposition confirmed against code.` A plan that re-slices deviates
+   from the human-reviewed contract slicing and always gets critiqued.
 
 If any check fails, or cannot be evaluated from the plan text, **run the
 critique**. The reviewer's Complexity/Confidence self-rating is advisory
 context only — a plan that rates itself Low while failing a check above still
 gets critiqued. When skipped, Reviewed Risks records
 `Adversarial critique skipped (mechanical: <n> files, no open questions,
-edge/error ACs traced).` Never skip it under a `dor-waiver`.
+edge/error ACs traced, slicing confirmed).` Never skip it under a `dor-waiver`.
 
 ### A2: Post the Plan Comment
 
 Using the `workitem-templating` skill's **Build-Plan Comment** template, fill in
-the reviewer's findings — including the **AC Traceability** table (A1 step 10)
-and the **Reviewed Risks** section (A0 Soft failures + A1a findings) — and post
+the reviewer's findings — including the **AC Traceability** table (A1 step 10),
+the **Proposed Task Changes** section (A1 step 2a — always present, even if only
+to confirm the slicing), and the **Reviewed Risks** section (A0 Soft failures +
+A1a findings) — and post
 it via the `azure-devops` skill's `add-comment` op. This is the canonical plan
 comment, edited in place as the plan evolves.
 

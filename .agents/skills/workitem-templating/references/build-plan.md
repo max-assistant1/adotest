@@ -36,6 +36,18 @@ revision history in the footer.
 <p><i>Each Task is an independently testable slice; the build implements them one
 at a time, driving each Task To&nbsp;Do → In&nbsp;Progress → Done, and gates the
 PR on all Tasks being Done. (Omit this section if the unit has no child Tasks.)</i></p>
+<h3>Proposed Task Changes</h3>
+<ul>
+  <li><b>add:</b> &lt;title&gt; — covers AC-&lt;n&gt; — &lt;why the existing slicing misses this&gt;</li>
+  <li><b>edit #&lt;id&gt;:</b> &lt;what changes in title/body and why&gt;</li>
+  <li><b>remove #&lt;id&gt;:</b> &lt;why this slice has no corresponding change&gt;</li>
+</ul>
+<p><i>Always present. If planning confirmed the slicing, the single entry is
+"Task decomposition confirmed against code." The child Tasks are provisional
+contract slices from <code>refine-workitem</code>; human approval of this plan
+(<code>agent-ready</code>) authorizes these changes, and the build applies them
+(build-from-workitem build.md Step 7a) before implementing — removals are
+close-as-Removed with a comment, never deletion.</i></p>
 <h3>Test Plan</h3>
 <ul>
   <li><b>Unit tests:</b> &lt;what will be tested and where the tests live&gt;</li>
@@ -59,9 +71,10 @@ the plan is incomplete. Mark ACs derived under a dor-waiver as
   <li>&lt;Soft DoR failure carried forward, e.g. "DoR-11: no constraints recorded"&gt;</li>
 </ul>
 <p><i>Always present. If the critique ran clean, say "Adversarial critique ran;
-no findings." If it was skipped (all three mechanical checks passed — see
+no findings." If it was skipped (all four mechanical checks passed — see
 build-from-workitem plan.md A1a), say "Adversarial critique skipped
-(mechanical: &lt;n&gt; files, no open questions, edge/error ACs traced)."
+(mechanical: &lt;n&gt; files, no open questions, edge/error ACs traced,
+slicing confirmed)."
 Record any human <code>dor-waiver</code> here with the failing DoR IDs.</i></p>
 <h3>Documentation Impact</h3>
 <ul><li>&lt;docs expected per ado.config.yml docs_impact_paths, or "None expected"&gt;</li></ul>

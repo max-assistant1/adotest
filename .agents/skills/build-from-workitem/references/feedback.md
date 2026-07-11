@@ -29,5 +29,10 @@ the recorded plan comment `id`. Bump the revision footer per the
 `workitem-templating` Build-Plan template so readers can track how the plan
 evolved.
 
+If the revision changes the implementation steps, re-check the step↔Task
+mapping (plan.md A1 step 2a) and update the **Proposed Task Changes** section in
+the same edit — it is part of the plan, and the build applies it verbatim at
+Step 7a after `agent-ready`.
+
 Report to the user what feedback was addressed and whether the plan changed.
 Stop.

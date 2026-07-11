@@ -32,6 +32,7 @@ checklist enforceable by an agent rather than aspirational.
 | DoR-10 | Implementation-free ACs: they say *what*, not *how* — no file names, function signatures, or library choices. (The plan owns the how; a spike may legitimately have fixed the how, hence Soft.) | Soft |
 | DoR-11 | Constraints recorded: compatibility, performance, security — or "none". | Soft |
 | DoR-12 | Provenance linked: parent Feature and originating Spike are linked or referenced. | Soft |
+| DoR-13 | Right-sized: one independent decision-set per PBI — no "and" joining two capabilities in the story, ≤ 12 ACs, ≤ 5 Task slices (see `refine-workitem` Step 2a split heuristics). | Soft |
 
 **Semantics:** all **Hard** items must pass for the PBI to be ready. **Soft**
 failures never block — the gate carries them into the plan's *Reviewed Risks*
@@ -70,7 +71,7 @@ waiver is **human-only**: an agent must never post it, request it, or suggest it
 <p>Checked by <code>refine-workitem</code> on <i>&lt;YYYY-MM-DD&gt;</i>:
 Hard items DoR-1…9 <b>pass</b>.
 Soft items: DoR-10 &lt;pass|fail — note&gt;, DoR-11 &lt;pass|fail — note&gt;,
-DoR-12 &lt;pass|fail — note&gt;.</p>
+DoR-12 &lt;pass|fail — note&gt;, DoR-13 &lt;pass|fail — note&gt;.</p>
 ```
 
 (On any Hard failure at authoring time there is nothing to record — the PBI must
@@ -102,6 +103,6 @@ plan's Reviewed Risks.</p>
   edge behavior — precisely where an agent silently invents a behavior the human
   never decided. Requiring one `[edge]` and one `[error]` AC turns refinement
   into a fill-these-blanks exercise.
-- **Keep it ≤ 12 items.** Long checklists get rubber-stamped; short ones get
-  enforced. Add a new item only when a real escaped defect proves a class of gap
-  (that is `pipeline-retro`'s job).
+- **Keep it lean (~a dozen items).** Long checklists get rubber-stamped; short
+  ones get enforced. Add a new item only when a real escaped defect or pipeline
+  finding proves a class of gap (that is `pipeline-retro`'s job).

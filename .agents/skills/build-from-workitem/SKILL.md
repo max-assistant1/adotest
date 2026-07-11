@@ -74,6 +74,13 @@ writes the acceptance criteria (`AC-n`), child-Task slices, and the Definition
 of Ready record that this skill's **Step A0 gate** re-checks before planning.
 Hand-written PBIs that skipped refinement still hit the same gate.
 
+The child Tasks are **provisional until plan approval**: refinement slices by
+AC against the spike's snapshot of the code, while planning (A1 step 2a) is
+where the slicing first meets real code. The plan carries any corrections in
+its **Proposed Task Changes** section; the human's `agent-ready` approves them,
+and the build applies them before implementing (Step 7a) — so the Tasks the
+build drives, and the board state they report, stay true.
+
 ## Critical: the `agent-ready` Tag Is Human-Only
 
 The `agent-ready` tag is a **human gate**. It signals that a human has reviewed
@@ -115,7 +122,8 @@ Fetch work item + comments + child Tasks
   │   → Generate plan via principal-engineer-reviewer (steps map onto the
   │       Tasks; AC-Traceability table — one row per AC)
   │   → Adversarial plan critique (fresh reviewer; amend plan / Reviewed Risks)
-  │   → Post plan comment (incl. provenance + child-Task mapping + traceability)
+  │   → Post plan comment (incl. provenance + child-Task mapping +
+  │       proposed Task changes + traceability)
   │   → Add 'review-ready' tag
   │   → STOP
   │
@@ -127,9 +135,10 @@ Fetch work item + comments + child Tasks
   ├─ Plan exists + 'agent-ready' tag + no 'in-progress' or 'pr-opened' tag?
   │   → Run scope check (warn if high complexity)
   │   → Check for conflicting branches/PRs
-  │   → BUILD (Steps 6–14): implement each child Task one at a time,
-  │       driving its state To Do → In Progress → Done; gate the PR on
-  │       ALL Tasks being Done
+  │   → BUILD (Steps 6–14): reconcile child Tasks per the approved plan's
+  │       'Proposed Task Changes' (Step 7a), then implement each child Task
+  │       one at a time, driving its state To Do → In Progress → Done;
+  │       gate the PR on ALL Tasks being Done
   │
   ├─ 'in-progress' tag present?
   │   → Detect existing branch and resume if possible

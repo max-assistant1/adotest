@@ -43,20 +43,28 @@ User: "Check #42"
 User: "Build #42"
 
 1. Fetch work item #42 (+ child Tasks #43/#44) — tags include `agent-ready`.
-2. Plan exists (Revision 2), complexity Medium, confidence High.
+2. Plan exists (Revision 2), complexity Medium, confidence High. Its Proposed
+   Task Changes section (updated with Revision 2's scope change) says:
+   `add: Paginate search endpoint — covers AC-5`.
 3. No conflicting branches or PRs.
 4. Create branch `feat/42-add-pagination/tim`; add `in-progress` tag.
-5. Task #43 → `In Progress`; implement the endpoint slice + tests; commit
+5. Step 7a — reconcile: live children are #43/#44, so the `add` is unapplied.
+   Create Task #45 with the Task body, link parent, verify via
+   `list-child-work-items`; refresh the plan's Child Tasks + AC Traceability
+   with #45 (Revision 3 — Task reconciliation applied).
+6. Task #43 → `In Progress`; implement the endpoint slice + tests; commit
    `feat(api): paginate list endpoint` (`AB#42`, Implements Task #43); Task #43 → `Done`.
-6. Task #44 → `In Progress`; implement the query slice + tests; commit
+7. Task #44 → `In Progress`; implement the query slice + tests; commit
    (`AB#42`, Implements Task #44); Task #44 → `Done`.
-7. Gate: both Tasks Done → proceed. `verify.precommit` passes on first attempt.
-8. E2E skipped (no changed path matches `e2e_trigger_paths`).
-9. Push; create PR linked via `--work-items 42`.
-10. Post completion comment on the work item with the PR link.
-11. Tags: remove `in-progress` + `review-ready` (REST replace, preserve
+8. Task #45 → `In Progress`; implement the search slice + tests; commit
+   (`AB#42`, Implements Task #45); Task #45 → `Done`.
+9. Gate: all three Tasks Done → proceed. `verify.precommit` passes on first attempt.
+10. E2E skipped (no changed path matches `e2e_trigger_paths`).
+11. Push; create PR linked via `--work-items 42`.
+12. Post completion comment on the work item with the PR link.
+13. Tags: remove `in-progress` + `review-ready` (REST replace, preserve
     `agent-ready`), add `pr-opened`.
-12. Report the PR (constructed web URL) and work-item URLs.
+14. Report the PR (constructed web URL) and work-item URLs.
 
 ### Run on a work item with an existing PR
 

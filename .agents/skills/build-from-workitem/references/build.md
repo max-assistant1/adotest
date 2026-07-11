@@ -51,6 +51,39 @@ git checkout -b <prefix><id>-<short-description>/<user-handle>
 
 Use the `azure-devops` skill's `add-tag` op to add `in-progress`.
 
+### Step 7a: Reconcile Child Tasks per the Approved Plan
+
+The plan comment's **Proposed Task Changes** section (see `workitem-templating`
+`build-plan.md`) carries the corrections A1 step 2a found when mapping the plan
+onto `refine-workitem`'s provisional contract slices. The human's `agent-ready`
+on the plan authorized them; apply them now, before any implementation, so
+Step 8 builds against a Task set that is true.
+
+- **Section says `Task decomposition confirmed against code.`** → nothing to
+  do; proceed to Step 8.
+- **Idempotency first:** re-list the live children (`azure-devops`
+  `list-child-work-items`) and diff against the proposed changes. Changes
+  already applied (e.g. a resumed build) are a no-op — never apply twice.
+- **Apply each remaining change** via the `azure-devops` skill:
+  - `add` — `create-work-item --type Task` with the Task body format from
+    `workitem-templating` `pbi-work-item.md`, then `link-work-items` (relation
+    `parent`). Verify via `list-child-work-items`, not the add command's return
+    value (known gotcha).
+  - `edit #<id>` — update the Task's title/description to the corrected slice.
+  - `remove #<id>` — set the Task to the type's *removed* state (discover real
+    state names via `list-work-item-type-states`; e.g. Scrum `Removed`) and add
+    a comment linking the plan. **Never delete** — a human may have touched it.
+- **Re-verify the contract on the resulting set:** every AC still covered by
+  ≥ 1 Task, every Task independently implementable and testable (DoR-9). A gap
+  here means the proposed changes were incomplete — stop and report rather than
+  build against a broken slicing.
+- **Refresh the plan comment in place** (`edit-comment`): update the **Child
+  Tasks** list and **AC Traceability** rows with the real post-reconciliation
+  Task IDs, and add a footer revision line
+  (`Revision <N> — Task reconciliation applied`).
+
+The Task set is now settled — Steps 8–9a run against it.
+
 ### Step 8: Implement the Child Tasks, One at a Time
 
 The plan's implementation steps map onto the buildable unit's child Tasks (from
@@ -246,6 +279,10 @@ have completed.
    (`git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"`).
 2. If found, check it out and inspect state (uncommitted? committed but not
    pushed? pushed but no PR?).
-3. Resume from the appropriate step (9, 10, 12, or 13).
+3. Resume from the appropriate step (9, 10, 12, or 13). If any child Task is
+   still To Do / In Progress, re-run **Step 7a** first — in its idempotent-apply
+   mode only: apply proposed changes not yet reflected in the live children, and
+   never re-derive changes from a plan revised after `agent-ready`. The Task set
+   settles at plan-approval time.
 4. If unrecoverable, report to the user and suggest starting fresh (remove the
    `in-progress` tag and re-run).

@@ -58,6 +58,9 @@ User provides a Spike ID (or, fallback, a plain-language description)
   │
   ├─ Step 2: Draft — candidate ACs, non-goals, constraints, Task slices
   │
+  ├─ Step 2a: Right-size check — split an oversized spike
+  │   (container Feature/Epic + refine first PBI, siblings as stubs)
+  │
   ├─ Step 3: Interrogation round (ONE round, batched questions)
   │   └─ references/interrogation.md
   │
@@ -104,6 +107,45 @@ Then audit the draft against the **DoR** and mark every blank: an `[edge]` or
 spike left open. Those blanks — not open-ended questions — are what Step 3 asks
 about.
 
+## Step 2a: Right-Size Check (split oversized spikes)
+
+A spike is not guaranteed to fit one PBI, and no DoR item caps size — an
+oversized spike would otherwise become one monster PBI that still passes the
+checklist. After the draft audit, check the **split heuristics**; any one
+firing means the spike is carrying more than one buildable unit:
+
+- The one-sentence story needs an **"and" joining two capabilities**.
+- More than **10–12 draft ACs**.
+- More than **5 Task slices**.
+- The blanks form **more than one independent decision-set** (answers to one
+  set don't constrain the other) — the single ≤4-question round in Step 3
+  cannot honestly cover two sets.
+
+**No heuristic fires** → proceed to Step 3 as one PBI (the normal path).
+
+**On split:**
+
+1. **Propose the partition to the human first** — each partition gets its own
+   story, ACs, non-goals, and slices, cut along capability lines. Do not
+   create anything until the human accepts the split.
+2. **Create the container** — the container type from `detect-process`
+   (Feature in Scrum/Agile, Epic in Basic), carrying the spike's problem
+   statement and the partition list. Link it `related` to the spike
+   (provenance: spike ──produces──▶ Feature).
+3. **Fully refine the first partition now** — Steps 3–6 run as normal for it,
+   with the PBI parented under the container.
+4. **Create each remaining partition as a stub PBI** under the container:
+   story + non-goals only, a note in the body that it awaits its own
+   `refine-workitem` run, **no `review-ready` tag**, no child Tasks, no DoR
+   Record Block. Stubs deliberately fail the DoR, so `build-from-workitem`'s
+   gate blocks them until each is refined. (Alternative, if the human
+   prefers: skip the stubs and record the partitions as a follow-up list on
+   the container.)
+
+`build-from-workitem` stays **one PBI at a time** — a split never produces a
+multi-PBI build; each sibling goes through its own refine → plan → build
+cycle.
+
 ## Step 3: Interrogation Round
 
 Run **one** structured, batched question round with the human. The full
@@ -114,6 +156,8 @@ Hard rules:
 
 - One round. Follow-ups are allowed only when an answer directly contradicts
   the spike or another answer.
+- On a split (Step 2a), the round covers **only the first partition's**
+  decision-set — sibling stubs get their own round when they are refined.
 - Every question must map to a specific DoR item or a specific blank AC field.
   No "anything else I should know?".
 - Offer a recommended default with each question where one exists — the human
@@ -148,23 +192,35 @@ All via the `azure-devops` skill:
    unit). Verify the links via `list-child-work-items`, not the add command's
    return value (known gotcha).
 4. **Provenance links** — `link-work-items` (relation `related`) from the
-   buildable unit to the Spike; to the parent Feature too if one exists.
+   buildable unit to the Spike; parent it under the Feature if one exists
+   (including a container created by a Step 2a split).
 
 A trivially small unit may be created **single-slice** (no child Tasks) — then
 the PBI body must say so explicitly (DoR-9).
+
+The child Tasks are the **contract slicing** — by AC, from the spike's snapshot
+of the code — and are **provisional until plan approval**: `build-from-workitem`
+validates the slice invariant against real code at planning time and may adjust
+them via the approved plan's *Proposed Task Changes* section. Do not treat a
+later Task adjustment as a refinement failure; re-slicing by implementation is
+the plan's job.
 
 ## Step 6: Report
 
 Report via the `azure-devops` `report-urls` op:
 
 - The buildable unit's web URL (clickable) and the child Task IDs.
+- On a split: the container's URL and the sibling stub IDs, with a reminder
+  that each stub needs its own `refine-workitem` run before it can build.
 - A 2–3 sentence summary: what was decided in refinement (the answers that
   became ACs/non-goals), not a restatement of the spike.
 - Next step:
 
 > Review the PBI. When you're satisfied, run `build-from-workitem` on it — the
 > plan will be generated against these acceptance criteria, and building still
-> requires a human to apply the `agent-ready` tag.
+> requires a human to apply the `agent-ready` tag. The child Tasks are
+> provisional: the plan may propose Task adjustments after checking the slicing
+> against the code, applied only once you approve the plan.
 
 ## Design Principles
 
