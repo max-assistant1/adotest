@@ -10,14 +10,24 @@ work items + Azure Repos), keeping the same file structure and skill split.
   verify commands). Fill this in first.
 - `.agents/skills/`
   - `create-spike/` — investigates a problem and creates a Spike work item
-    (prequel to `build-from-workitem`).
-  - `build-from-workitem/` — orchestrator (state machine over a work item).
+    (prequel to `refine-workitem`).
+  - `refine-workitem/` — turns a reviewed Spike into a buildable PBI with
+    testable acceptance criteria + child Tasks (prequel to `build-from-workitem`).
+  - `build-from-workitem/` — orchestrator (state machine over a work item:
+    Definition-of-Ready gate → plan + critique → human gate → build → PR).
+  - `review-workitem-pr/` — fresh-session advisory review of a PR against the
+    work item's acceptance criteria and the approved plan.
+  - `pipeline-retro/` — feeds escaped defects / human corrections back into the
+    pipeline's own files.
   - `azure-devops/` — integration layer (the only skill that runs `az`).
-  - `workitem-templating/` — comment markers and PR/comment/work-item bodies.
+  - `workitem-templating/` — comment markers, work-item/PR bodies, the AC
+    format, and the Definition of Ready checklist.
 
 ## Getting started
 
 1. Fill in `ado.config.yml` for your organization, project, and repository.
 2. Complete the setup in `.agents/skills/azure-devops/SKILL.md`
    (`az extension add --name azure-devops`, `az login`, `az devops configure`).
-3. Drive a work item with the `build-from-workitem` skill.
+3. Chain the skills: `create-spike` → human review → `refine-workitem` →
+   `build-from-workitem` (human applies `agent-ready`) → `review-workitem-pr`
+   → human merge; `pipeline-retro` when something slips through.

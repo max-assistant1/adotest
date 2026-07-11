@@ -23,7 +23,7 @@ User says: "Add rate limiting to the public API"
 5. Report: "Created Spike #123. The investigation found no existing throttling
    layer; the proposed approach adds middleware with per-client limits.
    Cache-eviction policy is flagged as an open question. Review it and use
-   `build-from-workitem` when ready."
+   `refine-workitem` when ready."
 
 ## Bug investigation spike
 
@@ -44,7 +44,7 @@ cascading failures under load"
    current-behavior trace, and a comparison to standard backoff patterns.
 5. Report: "Created Spike #124. Retries happen without jitter or circuit
    breaking, which amplifies failures under load. Straightforward fix. Review
-   and use `build-from-workitem` when ready."
+   and use `refine-workitem` when ready."
 
 ## Performance / refactoring spike
 
@@ -65,4 +65,4 @@ cache the compiled serializers?"
    per-request overhead, and cache-invalidation strategies with trade-offs.
 5. Report: "Created Spike #125. Serializers are rebuilt per-request with no
    caching. The main design decision is the invalidation strategy — flagged as an
-   open question. Review and use `build-from-workitem` when ready."
+   open question. Review and use `refine-workitem` when ready."

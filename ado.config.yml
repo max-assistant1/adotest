@@ -1,7 +1,8 @@
 # Azure DevOps agentic workflow — shared configuration
 #
-# This is the single genericization seam. All three skills
-# (build-from-workitem, azure-devops, workitem-templating) read from here.
+# This is the single genericization seam. All skills (create-spike,
+# refine-workitem, build-from-workitem, review-workitem-pr, pipeline-retro,
+# azure-devops, workitem-templating) read from here.
 # Fill it in once for your organization, project, and repository.
 
 # ── Connection ──────────────────────────────────────────────────────────────

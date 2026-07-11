@@ -85,8 +85,9 @@ direction, not the steps. 3-6 sentences.&gt;</p>
 </ul>
 
 <hr>
-<p><i>Created by spike investigation. Use <code>build-from-workitem</code> to plan
-and implement.</i></p>
+<p><i>Created by spike investigation. Use <code>refine-workitem</code> to turn
+this into a buildable PBI, then <code>build-from-workitem</code> to plan and
+implement.</i></p>
 ```
 
 Keep the body self-contained: it must read on its own after human review, and it

@@ -1,12 +1,13 @@
 ---
 name: create-spike
-description: Investigate a plain-language problem description by deeply exploring the codebase, then create a structured Azure DevOps work item (type Spike) with technical findings. Prequel to build-from-workitem — maps vague ideas to concrete, buildable work items. Trigger keywords - spike, investigate, explore, research work item, technical investigation, create spike, new spike, feasibility, codebase exploration.
+description: Investigate a plain-language problem description by deeply exploring the codebase, then create a structured Azure DevOps work item (type Spike) with technical findings. Prequel to refine-workitem, which turns the reviewed spike into a buildable PBI — maps vague ideas to concrete, buildable work items. Trigger keywords - spike, investigate, explore, research work item, technical investigation, create spike, new spike, feasibility, codebase exploration.
 ---
 
 # Create Spike
 
 Investigate a problem, map it to the codebase, and produce a structured Azure
-DevOps **work item** ready for `build-from-workitem`.
+DevOps **work item** ready for `refine-workitem` (which turns the reviewed
+spike into the buildable PBI that `build-from-workitem` implements).
 
 A **spike** is an exploratory investigation. The user has a vague idea — a
 feature they want, a bug they've noticed, a performance concern — but hasn't
@@ -121,8 +122,10 @@ Report the `azure-devops` `report-urls` work-item web URL as a clickable link,
 a 2–3 sentence summary of what was found, the key risks/decisions needing human
 attention, and the next step:
 
-> Review the work item. Refine the proposed approach if needed, then use
-> `build-from-workitem` on it to create an implementation plan and build it.
+> Review the work item. When you accept the findings, run `refine-workitem` on
+> it — one interrogation round turns it into a buildable PBI with testable
+> acceptance criteria and child Tasks; `build-from-workitem` then plans and
+> builds that PBI.
 
 ## Routing — which reference to open
 
@@ -146,5 +149,5 @@ attention, and the next step:
 4. **The spike should save `build-from-workitem` work.** Its investigation
    section should be detailed enough that the build's `principal-engineer-reviewer`
    builds on it rather than starting from scratch.
-5. **Cross-reference `build-from-workitem`** as the natural next step in the body
-   footer.
+5. **Cross-reference `refine-workitem`** as the natural next step in the body
+   footer (the chain is spike → refine → build).

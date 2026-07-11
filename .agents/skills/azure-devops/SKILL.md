@@ -70,5 +70,5 @@ to open in isolation.
 | --- | --- |
 | First-time install / auth (`az login`, Entra ID), minting a Git-transport PAT, or verifying ADO is reachable before doing anything | [references/setup.md](references/setup.md) |
 | Any Boards work-item operation — `fetch-work-item`, `detect-process` / `list-work-item-types`, `list-work-item-type-states`, `create-work-item`, `link-work-items`, `list-child-work-items`, `set-state`, `fetch-comments`, `read-tags`, `add-tag`, `remove-tag`, `add-comment`, `edit-comment` | [references/work-item-operations.md](references/work-item-operations.md) |
-| Identity + Repos/PR operations — `current-user`, `detect-conflicts`, `create-pr`, `report-urls` | [references/repo-and-pr-operations.md](references/repo-and-pr-operations.md) |
+| Identity + Repos/PR operations — `current-user`, `detect-conflicts`, `create-pr`, `fetch-pr`, `list-pr-threads`, `add-pr-comment`, `report-urls` | [references/repo-and-pr-operations.md](references/repo-and-pr-operations.md) |
 | A quick one-line command lookup for any operation | [references/command-reference.md](references/command-reference.md) |

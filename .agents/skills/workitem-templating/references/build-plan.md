@@ -42,8 +42,26 @@ PR on all Tasks being Done. (Omit this section if the unit has no child Tasks.)<
   <li><b>Integration tests:</b> &lt;what, or "N/A" with rationale&gt;</li>
   <li><b>E2E tests:</b> &lt;what, or "N/A" with rationale&gt;</li>
 </ul>
+<h3>AC Traceability</h3>
+<table>
+  <tr><th>AC</th><th>Step</th><th>Test(s)</th></tr>
+  <tr><td>AC-1</td><td>Step &lt;n&gt; (Task #&lt;id&gt;)</td><td><code>test_&lt;slug&gt;__ac1</code></td></tr>
+  <tr><td>AC-2</td><td>Step &lt;n&gt;</td><td><code>test_&lt;slug&gt;__ac2</code></td></tr>
+</table>
+<p><i>One row per acceptance criterion in the work item — an AC with no row means
+the plan is incomplete. Mark ACs derived under a dor-waiver as
+<code>provisional</code>.</i></p>
 <h3>Risks &amp; Open Questions</h3>
 <ul><li>&lt;risk or unknown that may need human input&gt;</li></ul>
+<h3>Reviewed Risks</h3>
+<ul>
+  <li>&lt;adversarial-critique finding kept for awareness&gt; <i>(critique)</i></li>
+  <li>&lt;Soft DoR failure carried forward, e.g. "DoR-11: no constraints recorded"&gt;</li>
+</ul>
+<p><i>Always present. If the critique ran clean, say "Adversarial critique ran;
+no findings." If it was skipped (Low complexity / High confidence), say
+"Adversarial critique skipped (Low/High)." Record any human
+<code>dor-waiver</code> here with the failing DoR IDs.</i></p>
 <h3>Documentation Impact</h3>
 <ul><li>&lt;docs expected per ado.config.yml docs_impact_paths, or "None expected"&gt;</li></ul>
 <hr>

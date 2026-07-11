@@ -81,6 +81,81 @@ the web URL from config instead:
 echo "$ORG_URL/$PROJECT/_git/$REPO/pullrequest/<prId>"
 ```
 
+### op: fetch-pr
+
+Fetch a PR's core fields, its linked work items, and its diff:
+
+```bash
+# Core fields: sourceRefName, targetRefName, status, lastMergeSourceCommit
+az repos pr show --id <prId> --detect false --output json
+
+# Linked work items (ids)
+az repos pr work-item list --id <prId> --detect false --output json
+
+# The diff — fetch and diff locally in the code repo (three-dot: changes on the
+# source branch relative to the merge base):
+git fetch origin
+git diff origin/<target>...origin/<source>
+```
+
+### op: list-pr-threads
+
+Enumerate a PR's comment threads — used to find an agent's previous comment by
+its marker token (e.g. `pr-review-agent`) so a re-run updates instead of
+duplicating. No first-class `az repos` command; use the REST API:
+
+```bash
+az devops invoke \
+  --organization "$ORG_URL" \
+  --area git --resource pullRequestThreads \
+  --route-parameters project="$PROJECT" repositoryId="$REPO" pullRequestId=<prId> \
+  --api-version 7.1-preview \
+  --http-method GET \
+  --output json
+```
+
+Each `.value[]` thread has `id` and `comments[]` (`id`, `content` — Markdown).
+Same `7.1-preview` api-version caveat as the work-item Comments API.
+
+### op: add-pr-comment
+
+Post (or update) a Markdown comment on a **PR** — used for the E2E attestation
+and the `review-workitem-pr` verdict. PR comments render Markdown (unlike
+work-item comments). Create a new thread via REST:
+
+```bash
+# body.json: {"comments":[{"parentCommentId":0,"content":"<markdown>","commentType":1}],"status":1}
+az devops invoke \
+  --organization "$ORG_URL" \
+  --area git --resource pullRequestThreads \
+  --route-parameters project="$PROJECT" repositoryId="$REPO" pullRequestId=<prId> \
+  --api-version 7.1-preview \
+  --http-method POST \
+  --in-file body.json \
+  --output json
+```
+
+To **update in place** (found via `list-pr-threads` by marker token), PATCH the
+comment inside its thread:
+
+```bash
+# body.json: {"content": "<updated markdown>"}
+az devops invoke \
+  --organization "$ORG_URL" \
+  --area git --resource pullRequestThreadComments \
+  --route-parameters project="$PROJECT" repositoryId="$REPO" pullRequestId=<prId> threadId=<threadId> commentId=<commentId> \
+  --api-version 7.1-preview \
+  --http-method PATCH \
+  --in-file body.json \
+  --output json
+```
+
+Write bodies to a temp file first (avoids shell-quoting issues).
+
+> **Not yet validated against a live org** (unlike the work-item ops above). If
+> `--resource pullRequestThreadComments` fails to route, fall back to posting a
+> fresh thread via `pullRequestThreads` and note the duplication.
+
 ### op: report-urls
 
 Surface clickable URLs for the human:

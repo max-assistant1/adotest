@@ -30,7 +30,7 @@ build → verify loop per skill, unless I say otherwise.
 ## Ground rules
 
 - **Read first, don't assume.** Read the OpenShell source skill in full, and read
-  the three existing ADO skills (`build-from-workitem`, `azure-devops`,
+  the existing ADO skills (start with `build-from-workitem`, `azure-devops`,
   `workitem-templating`) and `ado.config.yml` to learn the conventions already in
   place. Reuse what exists; don't reinvent it.
 - **`ado.config.yml` is the only genericization seam.** Never hardcode org /

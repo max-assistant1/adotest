@@ -1,0 +1,119 @@
+---
+name: review-workitem-pr
+description: Independently review an Azure Repos pull request against its linked work item's acceptance criteria and the approved build plan, then post an advisory verdict comment on the PR. Run in a fresh session, separate from the build. Trigger keywords - review PR, review pull request, verify PR against work item, PR verdict, acceptance criteria check, review ado pr.
+---
+
+# Review Work-Item PR
+
+Independently review a pull request against the **contract** — the linked work
+item's acceptance criteria — and the **approved plan**, then post an advisory
+verdict on the PR.
+
+This is the last line of defense against **intent drift**: code that passes
+verify but doesn't do what the PBI asked. It is deliberately run in a **fresh
+session** — the reviewer must not share context with the agent that built the
+change, or it inherits the same misunderstandings.
+
+This is an **orchestrator** (the "when"). It delegates every ADO call to the
+`azure-devops` skill and the verdict content to the `workitem-templating`
+skill:
+
+- **`azure-devops`** — `fetch-pr` (fields, linked work items, diff),
+  `fetch-work-item` + `fetch-comments` (ACs + plan), `list-pr-threads`,
+  `add-pr-comment`, `report-urls`.
+- **`workitem-templating`** — the **PR Review Verdict** template
+  ([pr-review-verdict.md](../workitem-templating/references/pr-review-verdict.md),
+  Markdown, PR-review marker `pr-review-agent`).
+
+## Configuration
+
+Read `ado.config.yml` at the example root for connection details. This skill
+**never writes tags** and never touches `agent-ready`.
+
+## Hard boundaries
+
+- **Advisory only.** The verdict informs the human merge decision; it does not
+  gate anything. Never merge, approve via vote, or abandon the PR.
+- **Read-only on the branch.** Never commit to or edit the PR's branch. If a
+  finding needs fixing, the human decides who fixes it (typically a re-run of
+  `build-from-workitem` Branch D or a manual edit).
+- **Fresh eyes.** Do not read the building agent's session or reasoning — only
+  the artifacts: work item, plan comment, diff, commits.
+
+## Workflow
+
+### Step 1: Resolve the PR and its contract
+
+The user provides a PR ID or a work-item ID.
+
+- From a **PR ID**: `azure-devops` `fetch-pr` → linked work-item ids (via
+  `az repos pr work-item list`). No linked work item → report that this flow
+  only reviews work-item-linked PRs, and stop.
+- From a **work-item ID**: find the active linked PR (the `detect-conflicts`
+  op's PR query). None → report and stop.
+
+Fetch the work item (`fetch-work-item`) and its comments (`fetch-comments`).
+Extract:
+
+- The **acceptance criteria** (`AC-n` entries) from the description.
+- The **plan comment** (literal token `build-plan`), including its
+  **AC Traceability** table and any **deviations** noted in the PR body.
+
+A work item with no standard-format ACs, or no plan comment, can still be
+reviewed — but say so up front in the verdict's Notes and review against the
+description text instead. Do not silently pretend ACs existed.
+
+### Step 2: Read the change
+
+Get the diff via `fetch-pr` (local `git fetch origin` + three-dot diff of
+source vs target) and read the commit messages (`AB#<id>`, `Implements Task`
+lines). Read the changed files **in full context** in the code repo — not just
+hunks — before judging anything.
+
+### Step 3: Verify — three passes
+
+Use the Task tool with the `principal-engineer-reviewer` sub-agent for the
+heavy reading, instructing it to return the three verdicts below with
+file:line evidence. It runs in the **code repo**; pass the ACs, the plan
+comment text, and the diff summary inline (it cannot read ADO).
+
+1. **AC verification** — for each `AC-n`: does the diff implement the behavior,
+   and does the named test (`test_<slug>__ac<n>`, per the traceability table)
+   actually assert it? Verdict per AC: `met` / `partial` / `not met`, each with
+   evidence (`file:line`, test name). Run the named tests if the toolchain is
+   available (`verify.precommit` from `ado.config.yml`, resolved per the
+   two-directory PATH note in `build-from-workitem`).
+2. **Plan adherence** — diff vs the plan's Scope + Implementation Steps. Every
+   deviation: was it noted in the PR body, and is it justified?
+3. **Findings** — correctness defects in the changed code, most severe first,
+   each with a concrete failure scenario. Quality nitpicks go to Notes, not
+   Findings.
+
+### Step 4: Post the verdict
+
+Compose the **PR Review Verdict** (Markdown) from `workitem-templating` —
+verdict semantics (`APPROVE` / `APPROVE WITH NOTES` / `REQUEST CHANGES`) are
+defined there. Then:
+
+1. `list-pr-threads` — if a comment containing the literal token
+   `pr-review-agent` already exists, **update it in place**
+   (`add-pr-comment`'s PATCH path) and note the re-review at the top
+   (`Re-reviewed at <sha>`); otherwise create a new thread.
+2. Report to the user: the verdict, the 2–3 most important rows/findings, and
+   the PR web URL (constructed, not `.url` — see `azure-devops` `report-urls`).
+
+### Step 5: Nothing else
+
+No tag changes, no work-item comments, no branch pushes. The human takes it
+from here.
+
+## Design Principles
+
+1. **The contract is the ACs, not the diff.** A beautiful change that misses an
+   AC is `REQUEST CHANGES`; an ugly-but-correct one is `APPROVE WITH NOTES`.
+2. **Evidence or it didn't happen.** Every per-AC verdict and every finding
+   carries `file:line` or a test name. "Looks fine" is not a review.
+3. **Don't re-litigate the plan.** The plan was human-approved. Judge the diff
+   against it; flag plan *gaps* only when they caused an AC to be missed.
+4. **"None." is a valid Findings section.** Do not pad a clean review to look
+   thorough.

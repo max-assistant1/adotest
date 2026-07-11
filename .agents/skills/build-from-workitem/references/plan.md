@@ -6,7 +6,35 @@
 
 ## Branch A: Generate the Plan
 
-If no plan comment exists, generate one.
+If no plan comment exists, run the Definition-of-Ready gate, then generate one.
+
+### A0: Definition-of-Ready Gate
+
+Before any planning, validate the work item against the **Definition of Ready**
+(`workitem-templating`
+[definition-of-ready.md](../../workitem-templating/references/definition-of-ready.md)).
+Evaluate every item from the description + child Tasks alone — that file
+defines the checklist, the Hard/Soft semantics, and the exact gate behavior.
+Summary:
+
+- **All Hard items pass** → proceed to A1. Carry any Soft failures into the
+  plan's **Reviewed Risks** section.
+- **Any Hard item fails** → post the **Refinement-Needed comment** (template in
+  `definition-of-ready.md`; conversation marker + literal token
+  `refinement-needed`), quoting each specific gap. **Stop.** Do not add or
+  change any tag, and point the human at `refine-workitem`.
+- **Waiver:** if a *human* comment contains the literal token `dor-waiver`,
+  proceed despite Hard failures and record
+  `DoR waived by human comment — failing items: <IDs>` in Reviewed Risks. The
+  waiver is human-only — never post, request, or suggest it (same rule class as
+  `agent-ready`).
+- **Idempotency:** on a re-run where the newest agent comment is already a
+  `refinement-needed` notice citing the same failing IDs and the description is
+  unchanged since (`System.ChangedDate`), report to the user instead of posting
+  a duplicate.
+
+This gate protects the pipeline even when a PBI was hand-written and never went
+through `refine-workitem`. Never plan against a vague PBI.
 
 ### A1: Analyze the Work Item with Principal Engineer Reviewer
 
@@ -37,12 +65,46 @@ Instruct the reviewer to:
 9. Assess **documentation impact** — if the change touches any path in
    `docs_impact_paths` (from `ado.config.yml`), the plan must include a docs
    update.
+10. **Build the AC-Traceability mapping** — one row per acceptance criterion in
+    the work item: `AC-n → implementation step → named test(s)` (test-name
+    convention `test_<slug>__ac<n>`, from the `workitem-templating` PBI
+    template). An AC with no row means the plan is not complete — revise the
+    steps or Task decomposition until every AC is covered. If the item has no
+    standard-format ACs (possible only under a `dor-waiver`), derive
+    provisional ACs from the description, mark them `provisional`, and flag
+    that in Reviewed Risks.
+
+### A1a: Adversarial Plan Critique
+
+Before posting, red-team the draft plan with a **fresh** reviewer instance —
+a second `principal-engineer-reviewer` Task call that receives the work item,
+the draft plan, and the AC-Traceability table, but none of the planning
+conversation. Instruct it to attack, not summarize:
+
+1. Which AC could pass its named test while still violating the human's intent?
+2. Which edge cases, failure modes, or interactions does the plan not reach?
+3. Where does the step sequencing hide coupling (a step that can't actually be
+   verified independently)?
+4. What would make this change hard to roll back or partially land?
+
+Disposition of findings: anything that changes the work → **amend the plan**
+(steps, scope, test plan, traceability) before posting; anything worth human
+awareness but not action → the plan's **Reviewed Risks** section, attributed
+`(critique)`. If the critique finds nothing, Reviewed Risks must say so
+explicitly — `Adversarial critique ran; no findings.` — so a reader can
+distinguish "clean" from "skipped".
+
+**Cost rule (deterministic):** skip A1a only when the draft plan rates
+**Complexity: Low and Confidence: High**; then Reviewed Risks records
+`Adversarial critique skipped (Low/High).` Never skip it under a `dor-waiver`.
 
 ### A2: Post the Plan Comment
 
 Using the `workitem-templating` skill's **Build-Plan Comment** template, fill in
-the reviewer's findings and post it via the `azure-devops` skill's `add-comment`
-op. This is the canonical plan comment, edited in place as the plan evolves.
+the reviewer's findings — including the **AC Traceability** table (A1 step 10)
+and the **Reviewed Risks** section (A0 Soft failures + A1a findings) — and post
+it via the `azure-devops` skill's `add-comment` op. This is the canonical plan
+comment, edited in place as the plan evolves.
 
 ### A3: Add the `review-ready` Tag
 

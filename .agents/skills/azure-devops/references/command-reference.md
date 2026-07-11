@@ -28,4 +28,7 @@
 | Current user | `az account show --query user.name -o tsv` (sanitize handle) |
 | List PRs | `az repos pr list --repository <repo> --status active` |
 | Create PR | `az repos pr create --repository <repo> --work-items <id> …` |
+| Fetch PR + links + diff | `az repos pr show --id <prId>` / `az repos pr work-item list --id <prId>` / `git diff origin/<target>...origin/<source>` |
+| List PR threads | `az devops invoke --area git --resource pullRequestThreads … --http-method GET` |
+| Add/update PR comment | `az devops invoke --area git --resource pullRequestThreads … --http-method POST` (update: `pullRequestThreadComments` + PATCH) |
 | PR web URL | `echo "$ORG_URL/$PROJECT/_git/$REPO/pullrequest/<prId>"` |

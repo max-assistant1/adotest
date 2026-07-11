@@ -66,6 +66,11 @@ slice. This skill plans against the buildable unit and implements its Tasks one
 at a time (see Branch A and Branch C). A *spike* is itself a buildable-unit type
 tagged `spike`; it is not the build target — the Feature/PBI it produces is.
 
+The Spike → buildable-unit hop is owned by the **`refine-workitem`** skill: it
+writes the acceptance criteria (`AC-n`), child-Task slices, and the Definition
+of Ready record that this skill's **Step A0 gate** re-checks before planning.
+Hand-written PBIs that skipped refinement still hit the same gate.
+
 ## Critical: the `agent-ready` Tag Is Human-Only
 
 The `agent-ready` tag is a **human gate**. It signals that a human has reviewed
@@ -101,9 +106,13 @@ the work item's `System.State` field.
 Fetch work item + comments + child Tasks
   │
   ├─ No plan comment (🏗️ build-plan) found?
+  │   → Definition-of-Ready gate (Step A0): Hard failure without a human
+  │       'dor-waiver' comment → post 'refinement-needed' comment → STOP
   │   → List child Tasks (azure-devops list-child-work-items)
-  │   → Generate plan via principal-engineer-reviewer (steps map onto the Tasks)
-  │   → Post plan comment (incl. provenance + child-Task mapping)
+  │   → Generate plan via principal-engineer-reviewer (steps map onto the
+  │       Tasks; AC-Traceability table — one row per AC)
+  │   → Adversarial plan critique (fresh reviewer; amend plan / Reviewed Risks)
+  │   → Post plan comment (incl. provenance + child-Task mapping + traceability)
   │   → Add 'review-ready' tag
   │   → STOP
   │
@@ -179,7 +188,7 @@ depends on.
 
 | When you're… | Branch | Reference |
 | --- | --- | --- |
-| Generating the plan (no plan comment exists) | **Branch A: Generate the Plan** (A1–A3) | [references/plan.md](references/plan.md) |
+| Generating the plan (no plan comment exists) | **Branch A: Generate the Plan** (A0–A3: DoR gate, plan, critique) | [references/plan.md](references/plan.md) |
 | Responding to human feedback newer than the last agent response | **Branch B: Respond to Feedback** (B1–B2) | [references/feedback.md](references/feedback.md) |
 | Building (`agent-ready` present, no `in-progress`/`pr-opened`) | **Branch C: Build** (Steps 4–14) | [references/build.md](references/build.md) |
 | Resuming an interrupted build (`in-progress` present) | **Branch D: Resume In-Progress Build** | [references/build.md](references/build.md) |

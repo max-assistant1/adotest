@@ -93,6 +93,11 @@ Read the relevant source files before making changes.
 Write tests per the plan's Test Plan section (for the current Task's slice),
 following the project's existing conventions.
 
+**Honor the plan's AC Traceability table:** every test it names
+(`test_<slug>__ac<n>`) must exist with exactly that name and assert the AC it
+maps to — this is what lets a later PR review verify the contract mechanically.
+Additional tests beyond the table are welcome; missing named ones are not.
+
 - **Unit tests** — alongside existing tests for the module. Cover new/changed
   behavior, edge cases, error paths. Ensure prior behavior still works.
 - **Integration tests** — in the project's integration test dirs. Cover
@@ -205,9 +210,10 @@ Use the `workitem-templating` **Completion Comment** template, posted via the
 #### Post the E2E attestation on the PR (conditional)
 
 If the E2E phase ran in Step 10, post the `workitem-templating` **E2E
-Attestation** comment on the **PR** (the verification record, since E2E may not
-run in CI). Collect the tested commit SHA and the runner summary. Include every
-test that ran; note skips and why.
+Attestation** comment on the **PR** via the `azure-devops` skill's
+`add-pr-comment` op (PR comments render Markdown). This is the verification
+record, since E2E may not run in CI. Collect the tested commit SHA and the
+runner summary. Include every test that ran; note skips and why.
 
 #### Update tags
 
