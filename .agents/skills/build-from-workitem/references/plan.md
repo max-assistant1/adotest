@@ -57,7 +57,10 @@ Instruct the reviewer to:
 3. Determine the **work-item type** for the branch/commit prefix — one of:
    `feat`, `fix`, `refactor`, `chore`, `perf`, `docs`.
 4. Propose the minimal set of changes that satisfies the requirements.
-5. Sequence the work so each step is independently testable.
+5. Sequence the work so each step is independently testable, and name the
+   files each step touches — they fill the plan template's per-step `files:`
+   pointers and become the implementer's localization pointers (references
+   the build resolves against live code, not pasted content).
 6. Identify the tests needed (unit, integration, e2e) and where they live.
 7. Assess **complexity** — advisory context for the human reader only; it does
    **not** drive the A1a critique-skip decision (that is computed mechanically,
