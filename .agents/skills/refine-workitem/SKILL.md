@@ -178,6 +178,15 @@ All via the `azure-devops` skill:
 A trivially small unit may be created **single-slice** (no child Tasks) — then
 the PBI body must say so explicitly (DoR-9).
 
+**Delegating this step.** Items 2–4 (and a Step 2a split's container + stubs)
+are a pure write batch — every title, body, tag, and link is already decided.
+Prefer executing them through the `ado-ops` sub-agent (the `azure-devops`
+skill's *Delegated batch writes* section owns the mechanism): author each body
+as an HTML file, pass a write manifest, and fold the returned IDs into Step 6.
+Item 1 (`detect-process`) stays inline — its output drives this skill's own
+decisions. On a `partial`/`blocked` report, recover the already-created IDs
+from it rather than re-creating (avoid orphan duplicates).
+
 The child Tasks are the **contract slicing** — by AC, from the spike's snapshot
 of the code — and are **provisional until plan approval**. That contract (who
 may adjust them, when, and how) is owned by `build-from-workitem`'s

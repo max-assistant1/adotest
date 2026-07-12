@@ -74,3 +74,25 @@ to open in isolation.
 | Any Boards work-item operation — `fetch-work-item`, `detect-process` / `list-work-item-types`, `list-work-item-type-states`, `create-work-item`, `link-work-items`, `list-child-work-items`, `set-state`, `fetch-comments`, `read-tags`, `add-tag`, `remove-tag`, `add-comment`, `edit-comment` | [references/work-item-operations.md](references/work-item-operations.md) |
 | Identity + Repos/PR operations — `current-user`, `detect-conflicts`, `create-pr`, `fetch-pr`, `list-pr-threads`, `add-pr-comment`, `report-urls` | [references/repo-and-pr-operations.md](references/repo-and-pr-operations.md) |
 | A quick one-line command lookup for any operation | [references/command-reference.md](references/command-reference.md) |
+
+## Delegated batch writes — the `ado-ops` agent
+
+An orchestrator may execute a **write phase** (create + link + tag + verify)
+through the `ado-ops` sub-agent (Agent tool, `subagent_type="ado-ops"` —
+definition in `.claude/agents/ado-ops.md`, pinned to a cheap model; fall back
+to running the ops inline if the type isn't available in the session) instead
+of running the commands in its own window. The orchestrator authors every body
+as an HTML **file** and passes a **write manifest** (CREATE / LINK /
+SET-STATE / VERIFY — the shape is owned by the agent definition) referencing
+those files; the agent reads this skill's references for command syntax and
+returns the created IDs. This keeps the command mechanics and reference reads
+out of the orchestrator's context.
+
+Two boundaries:
+
+- **Reads stay inline.** Any op whose output the orchestrator reasons over
+  (`fetch-work-item`, `fetch-comments`, `read-tags`, `detect-process`) gains
+  nothing from delegation — the data comes back into context anyway.
+- **Batch only.** Delegate when the phase has ≥ ~4 write operations; below
+  that, the agent's invocation overhead exceeds the savings (e.g.
+  `create-spike`'s single create stays inline).
