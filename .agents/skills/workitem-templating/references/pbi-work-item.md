@@ -86,6 +86,8 @@ Description (HTML):
 ```html
 <p><b>Slice:</b> &lt;what this Task delivers, 1-2 sentences&gt;</p>
 <p><b>Covers:</b> AC-&lt;n&gt;, AC-&lt;m&gt;</p>
+<p><b>Out of scope:</b> &lt;what adjacent slices own — boundaries this Task must
+not cross; "none" if the unit has no sibling Tasks&gt;</p>
 <p><b>Independently testable via:</b> &lt;the surface this slice's tests import —
 per the slice invariant, a Task's tests exercise only what that Task delivers&gt;</p>
 ```

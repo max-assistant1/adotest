@@ -25,8 +25,8 @@ revision history in the footer.
 </ul>
 <h3>Implementation Steps</h3>
 <ol>
-  <li>&lt;step 1 — independently testable&gt; <i>(Task #&lt;id&gt;)</i></li>
-  <li>&lt;step 2&gt; <i>(Task #&lt;id&gt;)</i></li>
+  <li>&lt;step 1 — independently testable&gt; — files: <code>&lt;paths&gt;</code> <i>(Task #&lt;id&gt;)</i></li>
+  <li>&lt;step 2&gt; — files: <code>&lt;paths&gt;</code> <i>(Task #&lt;id&gt;)</i></li>
 </ol>
 <h3>Child Tasks</h3>
 <ul>
