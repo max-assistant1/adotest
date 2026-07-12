@@ -101,9 +101,14 @@ For **each** child Task, in plan order:
    - **Follow the plan** — it was reviewed and approved. Deviate only if you must;
      note any deviation for the PR description.
    - **Minimal scope** — only what this Task calls for. No unrelated refactors.
-3. **Commit the slice** (recommended — see below): a Conventional-Commit scoped
+3. **Verify the slice:** run `verify.precommit` (commands owned by
+   `ado.config.yml`; toolchain resolution per SKILL.md Prerequisites, "Toolchain
+   PATH across the two-directory split"). Red → fix it now, while this Task is
+   still the active context; never transition a Task to Done on a red check.
+   Step 10 remains the authoritative whole-branch gate.
+4. **Commit the slice** (recommended — see below): a Conventional-Commit scoped
    to the Task, with `AB#<buildable-unit-id>` and an `Implements Task #<n>` line.
-4. **Finish it:** `azure-devops` `set-state` → the *done* state (Scrum: `Done`).
+5. **Finish it:** `azure-devops` `set-state` → the *done* state (Scrum: `Done`).
 
 **Per-Task vs single commit:** prefer **one commit per Task**. Each commit maps
 1:1 to a Task, every commit carries `AB#<id>` so all associate to the buildable
@@ -111,7 +116,7 @@ unit, and the Task's Done transition lines up with its commit — cleaner ADO
 provenance than one squashed commit. (A buildable unit with no child Tasks is a
 single implicit slice: implement it, then proceed.)
 
-**Keep each Task's tests independent.** Because Task 9a re-verifies each slice on
+**Keep each Task's tests independent.** Because Step 8 verifies each slice on
 its own, a Task's tests must exercise only what that Task delivers — import at the
 granularity the Task provides, not a later Task's surface. E.g. if one Task adds a
 helper and a *later* Task exports it from the package, the helper Task's tests
@@ -152,8 +157,9 @@ and why.
 
 ### Step 10: Verify — Tests, Lint (Retry Loop)
 
-Run once over the whole branch **after all Tasks are Done** (per-Task
-implementation may have run quick checks, but this is the authoritative gate).
+Run once over the whole branch **after all Tasks are Done** (each Task already
+passed `verify.precommit` in Step 8, but this whole-branch run is the
+authoritative gate).
 
 Verification uses the commands from `ado.config.yml`. Up to **3 attempts per
 phase**.
