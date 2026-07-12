@@ -1,8 +1,7 @@
 > **Global context (from [SKILL.md](../SKILL.md)).** This is **Branch A** of the
 > `build-from-workitem` orchestrator; the state machine and Steps 1–3 live in
-> SKILL.md. Work-item comments are HTML, so the plan comment carries the **plan
-> marker** — the literal token `build-plan` (defined in `workitem-templating`).
-> Tag writes are read-modify-write.
+> SKILL.md. The plan comment is HTML and carries the plan marker
+> (`markers.plan` — format owned by `workitem-templating`).
 
 ## Branch A: Generate the Plan
 
@@ -13,26 +12,12 @@ If no plan comment exists, run the Definition-of-Ready gate, then generate one.
 Before any planning, validate the work item against the **Definition of Ready**
 (`workitem-templating`
 [definition-of-ready.md](../../workitem-templating/references/definition-of-ready.md)).
-Evaluate every item from the description + child Tasks alone — that file
-defines the checklist, the Hard/Soft semantics, and the exact gate behavior.
-Summary:
-
-- **All Hard items pass** → proceed to A1. Carry any Soft failures into the
-  plan's **Reviewed Risks** section.
-- **Any Hard item fails** → post the **Refinement-Needed comment** (template in
-  `definition-of-ready.md`; conversation marker + literal token
-  `refinement-needed`), quoting each specific gap. **Stop.** Do not add or
-  change any tag, and point the human at `refine-workitem`.
-- **Waiver:** if a *human* comment contains the literal token `dor-waiver`,
-  proceed despite Hard failures and record
-  `DoR waived by human comment — failing items: <IDs>` in Reviewed Risks. The
-  waiver is human-only — never post, request, or suggest it (same rule class as
-  `agent-ready`).
-- **Idempotency:** on a re-run where the newest agent comment is already a
-  `refinement-needed` notice citing the same failing DoR IDs as this
-  evaluation, report to the user instead of posting a duplicate. (No
-  `ChangedDate` check — see `definition-of-ready.md` Gate behavior for why
-  that clause is unreliable.)
+That file is the single source of truth for the checklist, the Hard/Soft
+semantics, and the full **Gate behavior** — pass/fail outcomes, the
+Refinement-Needed comment, the human-only waiver, and re-run idempotency.
+Follow its *Gate behavior* section verbatim: Hard failures stop this branch
+(Soft failures carry into the plan's **Reviewed Risks** section); a pass
+proceeds to A1.
 
 This gate protects the pipeline even when a PBI was hand-written and never went
 through `refine-workitem`. Never plan against a vague PBI.
@@ -89,7 +74,7 @@ Instruct the reviewer to:
     convention `test_<slug>__ac<n>`, from the `workitem-templating` PBI
     template). An AC with no row means the plan is not complete — revise the
     steps or Task decomposition until every AC is covered. If the item has no
-    standard-format ACs (possible only under a `dor-waiver`), derive
+    standard-format ACs (possible only under a DoR waiver), derive
     provisional ACs from the description, mark them `provisional`, and flag
     that in Reviewed Risks.
 
@@ -135,7 +120,7 @@ critique**. The reviewer's Complexity/Confidence self-rating is advisory
 context only — a plan that rates itself Low while failing a check above still
 gets critiqued. When skipped, Reviewed Risks records
 `Adversarial critique skipped (mechanical: <n> files, no open questions,
-edge/error ACs traced, slicing confirmed).` Never skip it under a `dor-waiver`.
+edge/error ACs traced, slicing confirmed).` Never skip it under a DoR waiver.
 
 ### A2: Post the Plan Comment
 
@@ -151,9 +136,7 @@ comment, edited in place as the plan evolves.
 
 Use the `azure-devops` skill's `add-tag` op to add `review-ready`. The tag may
 already be present (e.g. applied by `refine-workitem` at creation) — the union
-add is then a harmless no-op. An `add-tag`
-is a simple `--fields` **union add** — pass only the tag itself, no fetch-rebuild.
-(Only tag *removal* is read-modify-write, via the REST `op: replace` path — see
-`azure-devops` `remove-tag`.)
+add is then a harmless no-op. (Add-vs-remove mechanics are owned by the
+`azure-devops` skill — see its `add-tag` / `remove-tag` ops.)
 
 Report to the user that the plan has been posted and is awaiting review. Stop.

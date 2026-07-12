@@ -23,6 +23,10 @@ so each can evolve independently:
 
 ## Workflow Chain
 
+This section is the **single owner** of the pipeline chain. Skills link here
+("`AGENTS.md`, Workflow Chain") instead of describing their neighbors'
+internals — keep next-step prose in the skills to one sentence.
+
 - **Spike path:** `create-spike` investigates a plain-language problem → creates
   a **Spike** work item. Human reviews the findings.
 - **Refine path:** `refine-workitem` interrogates the human against the spike's
@@ -56,10 +60,11 @@ GitHub `state:*` labels map to Azure DevOps **work-item Tags** (configured in
 | `pr-opened` | PR created and linked to the work item. |
 
 Two states ride on **comment tokens** rather than tags (to avoid tag
-proliferation): `refinement-needed` (posted by the build skill's DoR gate when
-a work item fails the Definition of Ready) and `dor-waiver` (**human-only**,
-overrides the gate for deliberately below-standard items — same rule class as
-`agent-ready`).
+proliferation): `tokens.refinement_needed` (posted by the build skill's DoR
+gate when a work item fails the Definition of Ready) and `tokens.dor_waiver`
+(**human-only**, overrides the gate for deliberately below-standard items —
+same rule class as `agent-ready`). Token and marker values live in
+`ado.config.yml`; formats live in `workitem-templating`.
 
 ## Key ADO ≠ GitHub Differences
 

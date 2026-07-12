@@ -23,7 +23,7 @@ skill:
   `add-pr-comment`, `report-urls`.
 - **`workitem-templating`** — the **PR Review Verdict** template
   ([pr-review-verdict.md](../workitem-templating/references/pr-review-verdict.md),
-  Markdown, PR-review marker `pr-review-agent`).
+  Markdown, PR-review marker `markers.pr_review`).
 
 ## Configuration
 
@@ -56,7 +56,8 @@ Fetch the work item (`fetch-work-item`) and its comments (`fetch-comments`).
 Extract:
 
 - The **acceptance criteria** (`AC-n` entries) from the description.
-- The **plan comment** (literal token `build-plan`), including its
+- The **plan comment** (the `markers.plan` token — detection rules in
+  `workitem-templating`, "Detecting markers"), including its
   **AC Traceability** table and any **deviations** noted in the PR body.
 
 A work item with no standard-format ACs, or no plan comment, can still be
@@ -95,8 +96,8 @@ Compose the **PR Review Verdict** (Markdown) from `workitem-templating` —
 verdict semantics (`APPROVE` / `APPROVE WITH NOTES` / `REQUEST CHANGES`) are
 defined there. Then:
 
-1. `list-pr-threads` — if a comment containing the literal token
-   `pr-review-agent` already exists, **update it in place**
+1. `list-pr-threads` — if a comment containing the `markers.pr_review` token
+   already exists, **update it in place**
    (`add-pr-comment`'s PATCH path) and note the re-review at the top
    (`Re-reviewed at <sha>`); otherwise create a new thread.
 2. Report to the user: the verdict, the 2–3 most important rows/findings, and

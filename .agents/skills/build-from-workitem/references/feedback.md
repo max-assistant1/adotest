@@ -3,7 +3,7 @@
 > SKILL.md. Work-item comments are HTML with entities encoded — quote with `>`
 > blockquote syntax, and edit the existing plan comment in place (by its recorded
 > `id`) rather than reposting. Agent comments carry the conversation marker
-> `build-from-workitem-agent`.
+> (`markers.conversation` — format owned by `workitem-templating`).
 
 ## Branch B: Respond to Feedback
 

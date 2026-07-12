@@ -43,8 +43,8 @@ so keep them in mind before opening any reference file.
 - **Work-item comments are HTML, not Markdown.** The discussion stores and
   renders HTML. Markdown (`> `, `**`, `##`) is escaped and shown literally. The
   `workitem-templating` skill therefore emits **HTML** comment bodies, and
-  comment classification matches an HTML-surviving literal (e.g. `build-plan`),
-  not a Markdown prefix. (Azure Repos **PR** descriptions do render Markdown —
+  comment classification matches an HTML-surviving literal (e.g. the
+  `markers.plan` value from config), not a Markdown prefix. (Azure Repos **PR** descriptions do render Markdown —
   only work-item comments are HTML.)
 
 ## ADO ≠ GitHub — behaviors to keep in mind

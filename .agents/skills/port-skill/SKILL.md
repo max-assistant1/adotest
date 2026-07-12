@@ -91,10 +91,14 @@ are organized:
   examples, large tables) belongs there. Group content that is always used
   together into one file; keep unrelated content in separate files so each loads
   independently.
-- **Each reference file restates the global gotchas it depends on** (e.g.
-  `--detect false`, HTML-vs-Markdown, the `7.1-preview` caveat) so a file opened
-  in isolation still carries the critical constraints — exactly as the existing
-  references do.
+- **Point, don't restate** (the pipeline's cross-reference norm — also in
+  `pipeline-retro` Growth rules). A reference file *names* the global rules it
+  depends on and links their owner; it never re-specifies parameters (numbers,
+  token strings, enums — those live in one owner file or `ado.config.yml`).
+  Two exceptions: safety rules may be restated where they protect something,
+  marked `(restated deliberately; owner: <skill>)`; and executable command
+  lines naturally carry their flags (`--detect false`) — that is not
+  restatement. Run `scripts/lint-pipeline.sh` after the port.
 - **Preserve conceptual names** of templates/ops/sections, because the other
   skills cross-reference them by name.
 - **Don't split for its own sake.** If the ported skill is genuinely small, a

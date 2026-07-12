@@ -9,7 +9,8 @@
 > - **Work-item comments are HTML, not Markdown.** The discussion stores and
 >   renders HTML; Markdown is escaped and shown literally. Emit HTML comment
 >   bodies (from `workitem-templating`), and classify comments by an
->   HTML-surviving literal (e.g. `build-plan`), not a Markdown prefix. (Azure
+>   HTML-surviving literal (e.g. the `markers.plan` value), not a Markdown
+>   prefix. (Azure
 >   Repos **PR** descriptions do render Markdown — only work-item comments are
 >   HTML.)
 > - **`az devops invoke` api-version:** use `7.1-preview`, **not**
@@ -295,8 +296,8 @@ az boards work-item update --id <id> --detect false \
 ```
 
 The discussion stores and renders **HTML** — pass an HTML body from
-`workitem-templating` (e.g. `<blockquote><b>🏗️ build-plan</b></blockquote>`).
-Markdown is escaped and shown literally, so do not send Markdown here.
+`workitem-templating` (marker formats are owned there). Markdown is escaped
+and shown literally, so do not send Markdown here.
 
 ### op: edit-comment (in place)
 

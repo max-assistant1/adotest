@@ -1,7 +1,7 @@
 > **Global context (from [SKILL.md](../SKILL.md)).** Worked examples for the
 > `build-from-workitem` orchestrator, spanning all branches. State is carried by
-> **tags** (not `System.State`); the plan comment is identified by the
-> `🏗️ build-plan` marker (HTML); and `agent-ready` is a human-only gate.
+> **tags** (not `System.State`); the plan comment is identified by the plan
+> marker (`markers.plan`); and `agent-ready` is a human-only gate.
 
 ## Example Usage
 
@@ -10,11 +10,11 @@
 User: "Build from work item #42"
 
 1. Fetch work item #42 — title: "Add pagination to dataset list endpoint".
-2. Fetch comments — no `🏗️ build-plan` marker.
+2. Fetch comments — no plan marker found.
 3. Pass to `principal-engineer-reviewer` for analysis.
 4. Reviewer produces a plan: `feat`, Medium complexity, 3 steps, unit +
    integration tests.
-5. Post the plan comment with the `🏗️ build-plan` marker.
+5. Post the plan comment with the plan marker.
 6. Add `review-ready` tag.
 7. Report: "Plan posted on work item #42. Awaiting review."
 

@@ -31,42 +31,46 @@ stay Markdown, because PRs render Markdown.
 
 ## Comment Markers
 
-Two distinct HTML markers identify agent comments:
+This section owns the marker **formats**; the token **values** live in
+`ado.config.yml` under `markers.*` / `tokens.*`. The template bodies below are
+rendered with the default values — if config changes a value, substitute it.
 
-**Plan marker** — the implementation plan lives in a **single comment**, edited
-in place as it evolves (via the `azure-devops` skill's `edit-comment` op). First
-element:
+**Plan marker** (`markers.plan`) — the implementation plan lives in a **single
+comment**, edited in place as it evolves (via the `azure-devops` skill's
+`edit-comment` op). First element:
 
 ```html
 <blockquote>🏗️ <b>build-plan</b></blockquote>
 ```
 
-**Conversation marker** — all other work-item comments (feedback responses,
-status updates, completion notices, refinement-needed notices):
+**Conversation marker** (`markers.conversation`) — all other work-item comments
+(feedback responses, status updates, completion notices, refinement-needed
+notices):
 
 ```html
 <blockquote>🏗️ <b>build-from-workitem-agent</b></blockquote>
 ```
 
-**PR-review marker** — the `review-workitem-pr` verdict lives in a **PR**
-comment (Markdown, since PRs render Markdown), identified by the literal token
-`pr-review-agent`:
+**PR-review marker** (`markers.pr_review`) — the `review-workitem-pr` verdict
+lives in a **PR** comment (Markdown, since PRs render Markdown):
 
 ```markdown
 > 🔎 **pr-review-agent**
 ```
 
 Two secondary tokens ride on the conversation marker rather than defining new
-markers: `refinement-needed` (a DoR-gate failure notice — see
-[definition-of-ready.md](references/definition-of-ready.md)) and `dor-waiver`
-(**human-only**; never posted by an agent).
+markers: `tokens.refinement_needed` (a DoR-gate failure notice — see
+[definition-of-ready.md](references/definition-of-ready.md)) and
+`tokens.dor_waiver` (**human-only**; never posted by an agent — restated
+deliberately; owner: `build-from-workitem`).
 
 ### Detecting markers when reading comments
 
 ADO returns comment `text` as HTML with entities encoded (`>` → `&gt;`, the
 emoji → `&#127959;️`). **Do not match the raw marker string.** Classify a comment
-by testing whether its `text` contains the literal substring `build-plan` or
-`build-from-workitem-agent` — those ASCII tokens survive HTML encoding. Anything
+by testing whether its `text` contains the configured token as a literal
+substring (`markers.plan` for the plan comment, `markers.conversation` for any
+other agent comment) — the ASCII tokens survive HTML encoding. Anything
 matching neither is a human comment.
 
 ## Template Routing

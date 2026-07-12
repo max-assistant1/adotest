@@ -47,8 +47,9 @@ section instead.
    each failing ID with the *specific* gap (quote the missing/vague text, don't
    just cite the rule), then **stop**. Do not add or change any tag.
 4. **Idempotency on re-runs:** before posting, check whether the newest agent
-   comment is already a refinement-needed comment (contains the literal token
-   `refinement-needed`) citing the **same failing DoR IDs as this evaluation**.
+   comment is already a refinement-needed comment (contains the
+   `tokens.refinement_needed` value from config) citing the **same failing DoR
+   IDs as this evaluation**.
    If so, report to the user without posting a duplicate. Do **not** condition
    on `System.ChangedDate`: posting the gate comment itself revs the work item
    (`ChangedDate` equals the comment's `createdDate` exactly), and tag/state
@@ -59,10 +60,11 @@ section instead.
 ### Waiver (human-only)
 
 A human may deliberately build a below-standard item (e.g. a trivial chore) by
-posting a work-item comment containing the literal token **`dor-waiver`**. The
+posting a work-item comment containing the **`tokens.dor_waiver`** value. The
 gate then proceeds, but must record in the plan's Reviewed Risks section:
 `DoR waived by human comment — failing items: <IDs>`. Like `agent-ready`, the
-waiver is **human-only**: an agent must never post it, request it, or suggest it.
+waiver is **human-only**: an agent must never post it, request it, or suggest
+it. (Restated deliberately; owner: `build-from-workitem`.)
 
 ## Record Block (HTML — appended to the PBI description at authoring time)
 
@@ -80,7 +82,8 @@ not be created yet; resolve the gap with the human first.)
 ## Refinement-Needed Comment (HTML — work-item comment, conversation marker)
 
 Posted by `build-from-workitem` Step A0 on a Hard failure. Uses the standard
-conversation marker plus the detectable literal token `refinement-needed`:
+conversation marker plus the detectable `tokens.refinement_needed` value
+(rendered below with the defaults):
 
 ```html
 <blockquote>🏗️ <b>build-from-workitem-agent</b></blockquote>
@@ -103,6 +106,7 @@ plan's Reviewed Risks.</p>
   edge behavior — precisely where an agent silently invents a behavior the human
   never decided. Requiring one `[edge]` and one `[error]` AC turns refinement
   into a fill-these-blanks exercise.
-- **Keep it lean (~a dozen items).** Long checklists get rubber-stamped; short
-  ones get enforced. Add a new item only when a real escaped defect or pipeline
-  finding proves a class of gap (that is `pipeline-retro`'s job).
+- **Keep it lean — ≤ 12 items (this line owns the cap).** Long checklists get
+  rubber-stamped; short ones get enforced. Add a new item only when a real
+  escaped defect or pipeline finding proves a class of gap (that is
+  `pipeline-retro`'s job, and it enforces this cap).

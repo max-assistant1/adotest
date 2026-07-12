@@ -107,7 +107,7 @@ git diff origin/<target>...origin/<source>
 ### op: list-pr-threads
 
 Enumerate a PR's comment threads — used to find an agent's previous comment by
-its marker token (e.g. `pr-review-agent`) so a re-run updates instead of
+its marker token (e.g. the `markers.pr_review` value) so a re-run updates instead of
 duplicating. No first-class `az repos` command; use the REST API:
 
 ```bash

@@ -20,6 +20,25 @@ tags:
   in_progress: in-progress
   pr_opened: pr-opened
 
+# ── Agent comment markers & tokens ──────────────────────────────────────────
+# These literal strings are how agents identify their own comments when reading
+# a discussion back. The VALUES are owned here; the marker HTML/format and
+# detection rules are defined in `.agents/skills/workitem-templating/SKILL.md`.
+# Other files refer to these by config key (e.g. `markers.plan`) — never
+# restate the literals.
+markers:
+  plan: build-plan                        # the single, edited-in-place plan comment
+  conversation: build-from-workitem-agent # every other agent work-item comment
+  pr_review: pr-review-agent              # the PR review verdict (PR comment)
+tokens:
+  refinement_needed: refinement-needed    # DoR-gate failure notice (rides on markers.conversation)
+  dor_waiver: dor-waiver                  # HUMAN-ONLY — overrides the DoR gate; agents never post it
+
+# ── Conventional-commit types ────────────────────────────────────────────────
+# Used for work-item titles, branch prefixes, and commit messages.
+# (Branch form: workitem-templating references/branch-naming.md.)
+commit_types: [feat, fix, refactor, chore, perf, docs]
+
 # ── Verification (replaces OpenShell's hardcoded `mise run …`) ──────────────
 verify:
   # Command that runs lint + format + unit tests. Must exit non-zero on failure.

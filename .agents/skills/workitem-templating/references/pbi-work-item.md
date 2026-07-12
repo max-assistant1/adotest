@@ -11,7 +11,7 @@ traceability) and `review-workitem-pr` (AC verification). **No comment marker**
 — this is the description, not a discussion comment.
 
 The title (set separately) follows conventional commit format:
-`<type>: <concise description>`, `<type>` ∈ `feat|fix|refactor|chore|perf|docs`.
+`<type>: <concise description>`, `<type>` ∈ config `commit_types`.
 
 ## Acceptance-criteria format rules
 

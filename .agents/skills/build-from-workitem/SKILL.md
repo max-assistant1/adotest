@@ -74,12 +74,14 @@ writes the acceptance criteria (`AC-n`), child-Task slices, and the Definition
 of Ready record that this skill's **Step A0 gate** re-checks before planning.
 Hand-written PBIs that skipped refinement still hit the same gate.
 
-The child Tasks are **provisional until plan approval**: refinement slices by
-AC against the spike's snapshot of the code, while planning (A1 step 2a) is
-where the slicing first meets real code. The plan carries any corrections in
-its **Proposed Task Changes** section; the human's `agent-ready` approves them,
-and the build applies them before implementing (Step 7a) — so the Tasks the
-build drives, and the board state they report, stay true.
+The child Tasks are **provisional until plan approval** (this section owns
+that contract — other skills link here rather than restating it): refinement
+slices by AC against the spike's snapshot of the code, while planning (A1 step
+2a) is where the slicing first meets real code. The plan carries any
+corrections in its **Proposed Task Changes** section; the human's
+`agent-ready` approves them, and the build applies them before implementing
+(Step 7a) — so the Tasks the build drives, and the board state they report,
+stay true.
 
 ## Critical: the `agent-ready` Tag Is Human-Only
 
@@ -98,14 +100,11 @@ build.
 
 ## Agent Comment Markers
 
-Two markers identify this skill's comments (defined in `workitem-templating`).
-Work-item comments are HTML, so the markers are HTML blockquotes and are
-detected by the literal token they contain:
-
-- **Plan marker** — token `build-plan` — the single plan comment, edited in
-  place as the plan evolves.
-- **Conversation marker** — token `build-from-workitem-agent` — all other
-  comments (feedback responses, status updates, completion notices).
+Two markers identify this skill's comments: the **plan marker**
+(`markers.plan` — the single plan comment, edited in place) and the
+**conversation marker** (`markers.conversation` — every other comment).
+Formats and detection rules are owned by `workitem-templating` ("Comment
+Markers"); token values live in `ado.config.yml`.
 
 ## State Machine Overview
 
@@ -115,9 +114,10 @@ the work item's `System.State` field.
 ```
 Fetch work item + comments + child Tasks
   │
-  ├─ No plan comment (🏗️ build-plan) found?
+  ├─ No plan comment (markers.plan) found?
   │   → Definition-of-Ready gate (Step A0): Hard failure without a human
-  │       'dor-waiver' comment → post 'refinement-needed' comment → STOP
+  │       waiver comment (tokens.dor_waiver) → post the Refinement-Needed
+  │       comment (tokens.refinement_needed) → STOP
   │   → List child Tasks (azure-devops list-child-work-items)
   │   → Generate plan via principal-engineer-reviewer (steps map onto the
   │       Tasks; AC-Traceability table — one row per AC)
@@ -169,13 +169,9 @@ and stop. (Triage is out of scope for this build workflow.)
 ## Step 2: Fetch and Classify Comments
 
 Fetch the discussion using the `azure-devops` skill's `fetch-comments` op.
-Comment `text` is **HTML with entities encoded**, so classify by the
-HTML-surviving literal substring (not a Markdown prefix — see
-`workitem-templating` "Detecting markers"):
-
-- **Plan comment**: `text` contains `build-plan`
-- **Agent comment**: `text` contains `build-from-workitem-agent`
-- **Human comment**: everything else (matches neither)
+Classify each comment per `workitem-templating` "Detecting markers": **plan
+comment** (`markers.plan` token), **agent comment** (`markers.conversation`
+token), **human comment** (matches neither).
 
 Record the plan comment's `id` (needed to edit it in place) and its
 `modifiedDate`.

@@ -16,7 +16,7 @@ feedback — and it changes **process files, never product code**.
 
 ## Inputs (any of)
 
-- A PR ID whose human review comments or `pr-review-agent` verdict contain
+- A PR ID whose human review comments or review verdict (`markers.pr_review`) contain
   correction signals (fetch via `azure-devops` `fetch-pr` + `list-pr-threads`).
 - A work-item ID whose discussion shows the plan was revised for a reason the
   pipeline should have caught earlier (`fetch-comments`).
@@ -47,6 +47,8 @@ produces an edit.
 | Gap class | Owning file |
 | --- | --- |
 | A *class* of missing decision (edge/error/scope) that refinement should extract | `refine-workitem/references/interrogation.md` (question-derivation table) |
+| A wrong split decision on an oversized spike | `refine-workitem/SKILL.md` Step 2a (heuristics) or `refine-workitem/references/split.md` (procedure); size caps live in DoR-13 |
+| A marker/token value or state-tag name | `ado.config.yml` (`markers.*` / `tokens.*` / `tags.*`) — formats live in `workitem-templating/SKILL.md` |
 | A readiness gap the DoR should have blocked | `workitem-templating/references/definition-of-ready.md` (checklist — see growth rule below) |
 | An AC format weakness (untestable phrasing slipped through) | `workitem-templating/references/pbi-work-item.md` |
 | A plan blind spot the critique should probe | `build-from-workitem/references/plan.md` (A1 instructions or A1a attack list) |
@@ -75,11 +77,18 @@ source (`AB#<id>` / PR ID / the quoted feedback), and open a PR per the normal
 flow so the change itself gets human review. If the org runs this example repo
 without PRs, commit to a branch and report — never straight to `main`.
 
+Before committing, run `scripts/lint-pipeline.sh` — it verifies that relative
+links resolve, that token/threshold literals appear only in their owning
+files, and that every deliberate restatement is marked. A retro edit that
+fails the lint has usually duplicated a parameter instead of pointing at its
+owner.
+
 ## Growth rules (keep the pipeline lean)
 
-- **DoR stays ≤ 12 items.** A new Hard item must displace or merge with an
-  existing one, or start as Soft and earn Hard status with a second occurrence.
-  (Rule stated in `definition-of-ready.md` — this skill enforces it.)
+- **The DoR stays lean.** The item cap is owned by `definition-of-ready.md`
+  (Design notes) — this skill enforces it. A new Hard item must displace or
+  merge with an existing one, or start as Soft and earn Hard status with a
+  second occurrence.
 - **One lesson, one edit.** Don't batch unrelated lessons into one change; each
   needs its own review trail back to its evidence.
 - **Prefer sharpening over adding.** Rewording an existing question/checklist
@@ -87,3 +96,10 @@ without PRs, commit to a branch and report — never straight to `main`.
 - **Templates are contracts.** When editing a template that downstream skills
   parse (markers, `AC-n`, table shapes), check every consumer listed in the
   `workitem-templating` routing table and update them in the same commit.
+- **Point, don't restate.** A cross-file mention may *name* a rule and link
+  its owner; it must never re-specify the rule's **parameters** — numbers,
+  token strings, enums, step semantics. Parameters live in exactly one file
+  (or in `ado.config.yml`). The only exception is safety rules (`agent-ready`
+  and the DoR waiver are human-only; the reviewer never merges), which may be
+  restated wherever they protect something — each copy marked
+  `(restated deliberately; owner: <skill>)` so cleanup passes keep them.

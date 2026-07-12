@@ -1,9 +1,9 @@
 # Refine Work Item — Step 3: the Interrogation Round
 
-> **Global context (from [SKILL.md](../SKILL.md)).** One structured, batched
-> round with the human. Every question maps to a specific DoR item or a blank
-> field in a drafted AC. Answers are folded back into the draft (Step 4); the
-> PBI is only created once every Hard DoR item passes.
+> Opened from [SKILL.md](../SKILL.md) Step 3. This file **owns** the round's
+> rules — question derivation, batching and format, the follow-up policy, and
+> folding answers back into the draft. SKILL.md routes here; it does not
+> restate these rules.
 
 ## Where questions come from
 
@@ -32,7 +32,9 @@ Engineering-judgment questions (which module, which pattern, how to slice) are
   resolve the rest with a recommended default, recorded explicitly in the PBI
   (a default the human can veto at plan review is better than a second round).
 - **Options, not essays.** Every question offers concrete options with a
-  recommended default and its one-line rationale. Use the harness's structured
+  recommended default and its one-line rationale. Open-ended questions
+  ("anything else I should know?") are banned — every question maps to a
+  specific DoR item or a specific blank AC field. Use the harness's structured
   question tool (e.g. `AskUserQuestion`) when available; otherwise a compact
   numbered list in chat.
 - **Quote the source.** Each question cites the spike text (or its silence)

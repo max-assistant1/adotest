@@ -12,8 +12,7 @@ once at creation, not a discussion comment the skill later re-reads. The skill
 posts **no follow-up comment**.
 
 The title (set separately, not part of this body) follows conventional commit
-format: `<type>: <concise description>`, `<type>` ∈
-`feat|fix|refactor|chore|perf|docs`.
+format: `<type>: <concise description>`, `<type>` ∈ config `commit_types`.
 
 ```html
 <h2>Problem Statement</h2>

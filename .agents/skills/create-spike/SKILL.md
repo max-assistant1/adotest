@@ -38,17 +38,14 @@ reads `docs_impact_paths` from config and passes it to the reviewer inline.
   `azure-devops` `detect-process` / `list-work-item-types` op). If it is absent,
   stop and report — do not silently fall back to another type.
 
-## Global rules (restated so this file stands alone)
+## Global rules
 
-- **The work-item description is HTML**, not Markdown (same as work-item
-  comments). The body comes from `workitem-templating` as HTML.
-- **Detect the type; never hardcode it.** Confirm `Spike` exists via
-  `list-work-item-types` before creating.
-- **Pass `--detect false`** on every `az boards` / `az repos` command (the
-  `azure-devops` ops already do).
-- **Everything goes in the work-item description.** Do **not** post a follow-up
-  comment — the description carries both the stakeholder summary and the full
-  technical investigation.
+- **Everything goes in the work-item description.** Do **not** post a
+  follow-up comment — the description carries both the stakeholder summary and
+  the full technical investigation. (This skill owns this rule.)
+- The HTML-vs-Markdown rule is owned by `workitem-templating` (SKILL.md,
+  "Format"); type detection and the `--detect false` rule are owned by the
+  `azure-devops` skill. Follow them — they are not restated here.
 
 ## Workflow Overview
 
@@ -111,8 +108,8 @@ Render the **Spike work-item body** from `workitem-templating`
 the HTML description, then create the item via the `azure-devops`
 `create-work-item` op with `--type Spike` and the `review-ready` tag, and add the
 tag via `add-tag` if not set at creation. The **title** follows conventional
-commit format: `<type>: <concise description>` where `<type>` is one of
-`feat|fix|refactor|chore|perf|docs`.
+commit format: `<type>: <concise description>`, `<type>` ∈ config
+`commit_types`.
 
 **Do not post a follow-up comment** — all findings live in the description.
 
@@ -123,9 +120,8 @@ a 2–3 sentence summary of what was found, the key risks/decisions needing huma
 attention, and the next step:
 
 > Review the work item. When you accept the findings, run `refine-workitem` on
-> it — one interrogation round turns it into a buildable PBI with testable
-> acceptance criteria and child Tasks; `build-from-workitem` then plans and
-> builds that PBI.
+> it to turn it into a buildable PBI. (The full chain is in `AGENTS.md`,
+> "Workflow Chain".)
 
 ## Routing — which reference to open
 
