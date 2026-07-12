@@ -101,10 +101,15 @@ For **each** child Task, in plan order:
    recitation pulls this Task's contract back into recent attention.
 2. **Start it:** `azure-devops` `set-state` → the type's *in-progress* state
    (Scrum: `In Progress`).
-3. **Implement that slice in a fresh implementer sub-agent** (Agent tool),
-   not in this window — the orchestrator's context carries ADO mechanics and
-   every prior Task's output, exactly the noise a fresh window avoids.
-   Compose a **task packet** from the step-1 read and pass it inline:
+3. **Implement that slice in a fresh implementer sub-agent** (Agent tool,
+   `subagent_type="senior-swe-implementer"` — definition in
+   `.claude/agents/senior-swe-implementer.md`; fall back to a general-purpose
+   agent if the type isn't available in the session), not in this window —
+   the orchestrator's context carries ADO mechanics and every prior Task's
+   output, exactly the noise a fresh window avoids. The agent definition owns
+   the implementer's working rules and summary format; the packet owns the
+   content. Compose the **task packet** from the step-1 read and pass it
+   inline:
    - the Task body (Slice / Covers / Out of scope / Independently testable via);
    - the plan's implementation step(s) and AC-Traceability rows for this Task,
      with their per-step `files:` pointers;
