@@ -95,20 +95,24 @@ the `azure-devops` `list-work-item-type-states` op — **do not hardcode**
 
 For **each** child Task, in plan order:
 
-1. **Start it:** `azure-devops` `set-state` → the type's *in-progress* state
+1. **Recite the contract:** re-read the Task's body and the plan's step(s) and
+   AC-Traceability rows for this Task, and restate in one line the ACs this
+   slice must satisfy. Late in a multi-Task build the plan sits mid-context —
+   recitation pulls this Task's contract back into recent attention.
+2. **Start it:** `azure-devops` `set-state` → the type's *in-progress* state
    (Scrum: `In Progress`).
-2. **Implement that slice** and its tests (see Step 9). Principles:
+3. **Implement that slice** and its tests (see Step 9). Principles:
    - **Follow the plan** — it was reviewed and approved. Deviate only if you must;
      note any deviation for the PR description.
    - **Minimal scope** — only what this Task calls for. No unrelated refactors.
-3. **Verify the slice:** run `verify.precommit` (commands owned by
+4. **Verify the slice:** run `verify.precommit` (commands owned by
    `ado.config.yml`; toolchain resolution per SKILL.md Prerequisites, "Toolchain
    PATH across the two-directory split"). Red → fix it now, while this Task is
    still the active context; never transition a Task to Done on a red check.
    Step 10 remains the authoritative whole-branch gate.
-4. **Commit the slice** (recommended — see below): a Conventional-Commit scoped
+5. **Commit the slice** (recommended — see below): a Conventional-Commit scoped
    to the Task, with `AB#<buildable-unit-id>` and an `Implements Task #<n>` line.
-5. **Finish it:** `azure-devops` `set-state` → the *done* state (Scrum: `Done`).
+6. **Finish it:** `azure-devops` `set-state` → the *done* state (Scrum: `Done`).
 
 **Per-Task vs single commit:** prefer **one commit per Task**. Each commit maps
 1:1 to a Task, every commit carries `AB#<id>` so all associate to the buildable
