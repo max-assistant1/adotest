@@ -101,13 +101,30 @@ For **each** child Task, in plan order:
    recitation pulls this Task's contract back into recent attention.
 2. **Start it:** `azure-devops` `set-state` → the type's *in-progress* state
    (Scrum: `In Progress`).
-3. **Implement that slice** and its tests (see Step 9). Principles:
-   - **Follow the plan** — it was reviewed and approved. Deviate only if you must;
-     note any deviation for the PR description.
-   - **Minimal scope** — only what this Task calls for. No unrelated refactors.
+3. **Implement that slice in a fresh implementer sub-agent** (Agent tool),
+   not in this window — the orchestrator's context carries ADO mechanics and
+   every prior Task's output, exactly the noise a fresh window avoids.
+   Compose a **task packet** from the step-1 read and pass it inline:
+   - the Task body (Slice / Covers / Out of scope / Independently testable via);
+   - the plan's implementation step(s) and AC-Traceability rows for this Task,
+     with their per-step `files:` pointers;
+   - the PBI's Non-goals and Constraints — the binding decisions;
+   - the resolved verify command (SKILL.md Prerequisites, "Toolchain PATH
+     across the two-directory split").
+   Nothing else goes in: no discussion history, no prior Tasks' tool output —
+   the branch's commits are the sibling context, read from the repo
+   just-in-time. Instruct the sub-agent to follow the plan (deviate only if
+   it must, and report the deviation for the PR description), keep to minimal
+   scope (only what this Task calls for; no unrelated refactors), implement
+   the slice and its tests (Step 9's rules bind inside the sub-agent), run
+   the check, and return a condensed summary: files changed, test names,
+   check output, any deviation. Every ADO call, commit, and state transition
+   stays in the orchestrator.
 4. **Verify the slice:** run `verify.precommit` (commands owned by
    `ado.config.yml`; toolchain resolution per SKILL.md Prerequisites, "Toolchain
-   PATH across the two-directory split"). Red → fix it now, while this Task is
+   PATH across the two-directory split") in the orchestrator, even though the
+   sub-agent already ran it — a returned summary is a claim, not a gate.
+   Red → fix it now, while this Task is
    still the active context; never transition a Task to Done on a red check.
    Step 10 remains the authoritative whole-branch gate.
 5. **Commit the slice** (recommended — see below): a Conventional-Commit scoped
