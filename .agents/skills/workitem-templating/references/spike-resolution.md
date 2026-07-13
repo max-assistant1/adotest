@@ -12,7 +12,8 @@ the HTML-vs-Markdown rule and marker formats.
 One stub per buildable unit the findings support. This section **owns the stub
 contract** — it applies to spike-resolution stubs and to `refine-workitem`'s
 split-sibling stubs alike: story + non-goals only, **no acceptance criteria, no
-child Tasks, no `review-ready` tag, no DoR Record Block**. Stubs deliberately
+child Tasks, no DoR Record Block**, and created without the `review-ready` tag
+(tag application is the orchestrators' concern). Stubs deliberately
 fail the Definition of Ready, so `build-from-workitem`'s gate blocks them until
 each is refined via its own `refine-workitem` run.
 
