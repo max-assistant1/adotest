@@ -37,7 +37,7 @@ per-tenant quotas? Also I think config can fold into the first PBI."
    context + non-goals, no tags, linked `related` to #123.
 2. Post the PBI resolution comment listing the stub; close #123 (completion
    state from `list-work-item-type-states`).
-3. Report: stub URL; it awaits its own `refine-workitem` run.
+3. Report: stub URL; it awaits refinement via `refine-workitem`.
 
 ## Drop: performance concern that doesn't reproduce
 

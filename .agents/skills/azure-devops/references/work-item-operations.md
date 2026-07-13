@@ -139,8 +139,8 @@ az boards work-item update --id <id> --detect false \
   --output json
 ```
 
-Callers: `create-spike` A3.2 (title retype), `refine-workitem` Step 5's
-stub-fill, `build-from-workitem` Step 7a `edit`.
+Callers: `create-spike` A3.2 (title retype), `refine-workitem`
+`references/create.md` fill (item 2), `build-from-workitem` Step 7a `edit`.
 
 ### op: link-work-items (parent / child hierarchy)
 

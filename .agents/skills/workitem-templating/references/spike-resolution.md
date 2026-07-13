@@ -15,7 +15,8 @@ split-sibling stubs alike: story + non-goals only, **no acceptance criteria, no
 child Tasks, no DoR Record Block**, and created without the `review-ready` tag
 (tag application is the orchestrators' concern). Stubs deliberately
 fail the Definition of Ready, so `build-from-workitem`'s gate blocks them until
-each is refined via its own `refine-workitem` run.
+each is refined via `refine-workitem` (related stubs may be refined together
+in one session).
 
 The title follows conventional commit format: `<type>: <concise description>`,
 `<type>` ∈ config `commit_types` — taken from the findings comment's Scope
@@ -38,11 +39,23 @@ stub reads on its own; link nothing that only exists in conversation.&gt;</p>
 </ul>
 
 <hr>
-<p><i>Stub created from Spike #&lt;spike-id&gt; findings. It awaits its own
-<code>refine-workitem</code> run (acceptance criteria, child Tasks, Definition
+<p><i>Stub created from Spike #&lt;spike-id&gt; findings. It awaits refinement
+via <code>refine-workitem</code> (acceptance criteria, child Tasks, Definition
 of Ready) before it can build. See <code>AGENTS.md</code>, "Workflow
 Chain".</i></p>
 ```
+
+**Split-sibling provenance variant.** For a stub created by
+`refine-workitem`'s Step 2a split (which may have no spike in its ancestry),
+the footer's first sentence reads instead:
+
+```html
+<p><i>Stub created by splitting #&lt;origin-id&gt;
+(<code>refine-workitem</code> Step 2a). It awaits refinement via …</i></p>
+```
+
+The "Context from the Spike" heading becomes `Context from #<origin-id>`;
+everything else in the contract is unchanged.
 
 ## Resolution Comment — outcome: PBI
 
@@ -55,9 +68,9 @@ before the spike is closed.
 <ul>
   <li>#&lt;id&gt; — &lt;title&gt;</li>
 </ul>
-<p>Each stub is linked <code>related</code> to this spike and awaits its own
-<code>refine-workitem</code> run. This spike is closed; its findings remain in
-the findings comment above.</p>
+<p>Each stub is linked <code>related</code> to this spike and awaits
+refinement via <code>refine-workitem</code>. This spike is closed; its
+findings remain in the findings comment above.</p>
 ```
 
 ## Resolution Comment — outcome: Drop

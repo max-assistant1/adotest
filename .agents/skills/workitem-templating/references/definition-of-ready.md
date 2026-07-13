@@ -53,8 +53,19 @@ the human-only rule class is defined in the `ado.config.yml` tokens comment.)
 <h2>Definition of Ready</h2>
 <p>Checked by <code>refine-workitem</code> on <i>&lt;YYYY-MM-DD&gt;</i>:
 all Hard items <b>pass</b>.
-Soft items: &lt;one <code>DoR-n pass|fail — note</code> entry per Soft row&gt;.</p>
+Soft items: &lt;one <code>DoR-n pass|fail — note</code> entry per Soft row&gt;.
+Adversarial draft critique: &lt;exactly one of the three variants below&gt;.</p>
 ```
+
+The critique-line variants (`refine-workitem` Step 2b fills it; never omit the
+line, so a reader can distinguish "skipped" from "never considered"):
+
+- `ran (no spike provenance) — <k> finding(s) asked, <n−k> recorded as defaults`
+- `skipped (spike provenance)`
+- `ran (spike provenance; human request) — <n> finding(s)`
+
+The line is **informational** — the A0 gate does not pass or fail an item
+over it.
 
 (On any Hard failure at authoring time there is nothing to record — the PBI must
 not be created yet; resolve the gap with the human first.)

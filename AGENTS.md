@@ -14,7 +14,7 @@ so each can evolve independently:
 | Skill | Concern | Responsibility |
 | --- | --- | --- |
 | `create-spike` | Orchestration (the "when") | Stateful state machine over a **Spike**'s tags + findings comment: stub → deep investigation via `principal-engineer-reviewer` → findings comment → human feedback loop → human-only outcome tags → PBI stubs or drop-close. Delegates all tracker calls and content to the two layer skills. |
-| `refine-workitem` | Orchestration (the "when") | Turns a reviewed Spike into the **buildable unit** + child Tasks: one interrogation round with the human, testable `AC-n` acceptance criteria, Definition-of-Ready self-check. Splits an oversized spike into a container Feature + sibling PBI stubs, refining one PBI at a time. Prequel to `build-from-workitem`. |
+| `refine-workitem` | Orchestration (the "when") | Turns PBI stub(s) or no-spike units (human-authored PBIs) — one or more related per session — into **buildable units** + child Tasks: one interrogation round per unit, testable `AC-n` acceptance criteria, Definition-of-Ready self-check. Splits an oversized unit into related sibling PBI stubs. Prequel to `build-from-workitem`. |
 | `build-from-workitem` | Orchestration (the "when") | Stateful state machine over a work item's tags + comments: DoR gate → plan (+ adversarial critique, AC traceability, proposed Task changes) → human `agent-ready` gate → Task reconciliation → build → verify → PR. Delegates all tracker calls and content to the two layer skills. |
 | `review-workitem-pr` | Orchestration (the "when") | Fresh-session, advisory review of a PR against its work item's ACs and the approved plan; posts a verdict comment on the PR. Never merges, never tags. |
 | `pipeline-retro` | Orchestration (the "when") | Learning loop: maps an escaped defect or human correction to the pipeline file that let it through and proposes the minimal edit (human-approved, via PR). |
@@ -28,10 +28,11 @@ This section is the **single owner** of the pipeline chain. Skills link here
 internals — keep next-step prose in the skills to one sentence.
 
 ```
-Spike (investigation) ──spike-pbi──▶ PBI stub ──refine-workitem──▶ buildable unit ──build-from-workitem──▶ PR
-                                                                     ├─ Task 1
-                                                                     ├─ Task 2
-                                                                     └─ Task 3
+Spike (investigation) ──spike-pbi──▶ PBI stub ──────┐
+                                                    ├──refine-workitem──▶ buildable unit ──build-from-workitem──▶ PR
+human-authored PBI (a no-spike unit) ───────────────┘                       ├─ Task 1
+                                                                            ├─ Task 2
+                                                                            └─ Task 3
 ```
 
 The **buildable unit** is the process model's Scrum *Product Backlog Item*,
@@ -39,8 +40,8 @@ Agile *User Story*, or Basic *Issue* (discover it via the `azure-devops`
 `detect-process` op — never hardcode the type), decomposed into child
 **Tasks**, each an independently implementable slice. A Spike is never a build
 target — the buildable unit refined from its stubs is. (On a `refine-workitem`
-split, a container Feature/Epic additionally parents the buildable unit and
-its sibling stubs.)
+split of an oversized unit, an optional container Feature/Epic parents the
+narrowed unit and its sibling stubs.)
 
 - **Spike path:** `create-spike` is stateful: creates a **Spike** stub →
   investigates → posts the findings comment → iterates on human comments. A
@@ -50,10 +51,16 @@ its sibling stubs.)
   reasoning preserved.
 - **Refine path:** `refine-workitem` interrogates the human against the
   blanks → produces the buildable unit (testable ACs, Definition-of-Ready
-  record) + child Tasks. It accepts either the spike itself or a
-  spike-produced **PBI stub** (following the stub's `related` link back to
-  the spike's marked **findings comment** — findings live there, not in the
-  description); a stub is filled in place, not duplicated.
+  record) + child Tasks. It accepts **stub(s) or no-spike unit(s)** —
+  one or more related units per session, one interrogation round each — never
+  a raw Spike (a spike is resolved via `create-spike` first). A stub's
+  `related` link leads back to the spike's marked **findings comment**
+  (findings live there, not in the description); a stub is filled in place,
+  not duplicated. A **no-spike unit** is a human-authored PBI or the
+  plain-language fallback — anything without spike provenance. It arrives
+  without the spike path's investigation and findings review, so it gets an
+  adversarial draft critique before its interrogation round
+  (`refine-workitem` Step 2b).
 - **Build path:** `build-from-workitem` gates on the Definition of Ready, plans
   (with adversarial critique + AC-traceability table + proposed Task changes —
   the child Tasks are provisional until plan approval), waits for the human-only

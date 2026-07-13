@@ -1,7 +1,8 @@
 # E2E Scenario Brief — Full Pipeline Chain (re-triggerable)
 
 You are running an end-to-end exercise of the **complete** ADO agentic pipeline
-in the `adotest` repository: `create-spike` → human review → `refine-workitem`
+in the `adotest` repository: `create-spike` → human review + `spike-pbi` →
+`create-spike` resolve (PBI stubs) → `refine-workitem`
 → `build-from-workitem` (Definition-of-Ready gate, plan, adversarial critique,
 AC traceability, human `agent-ready` gate, build) → `review-workitem-pr` →
 human merge decision → `pipeline-retro`. Drive one medium-hard feature through
@@ -94,14 +95,22 @@ Recommended Outcome; the tag swap to `review-ready`; and a next-step pointer.
 
 ### Phase 2 — Human review of the spike
 STOP. Report the spike URL and its key open decisions. Wait for the human to
-accept the findings (their instruction to continue is the acceptance signal).
-The spike outcome tags (`spike-pbi` / `spike-drop`) are human-only; this
-exercise proceeds on the compatibility path — `refine-workitem` run directly
-against the spike — so no outcome tag is required here.
+accept the findings **and apply the `spike-pbi` outcome tag** — the tag is the
+acceptance signal. It is human-only: never apply, request, or suggest it
+beyond reporting that the flow now waits on it (same for `spike-drop`).
+
+### Phase 2b — Resolve the spike into PBI stub(s)
+Once `spike-pbi` is present, re-run `create-spike` against the spike (resolve
+branch, C-PBI). Evaluate: the stub set follows the findings' Recommended
+Outcome (one stub per buildable unit — story + non-goals only, no tags,
+deliberately below the DoR); provenance `related` links verified via
+`--expand relations`, not the add command's return value; the PBI resolution
+comment posted on the spike; the spike closed with a completion state
+discovered from `list-work-item-type-states`, never hardcoded.
 
 ### Phase 3 — Refine
-Run `refine-workitem` against the spike. This phase is the heart of the
-exercise — evaluate strictly:
+Run `refine-workitem` against the stub(s) from Phase 2b. This phase is the
+heart of the exercise — evaluate strictly:
 - Every interrogation question maps to a specific DoR item or a blank AC field
   (the skill's own rule). Open-ended "anything else?" questions are findings.
 - The batch is ≤ 4 questions with concrete options + recommended defaults.
@@ -110,6 +119,9 @@ exercise — evaluate strictly:
   non-goals, child Tasks each covering ≥ 1 AC, and the DoR Record Block.
 - Provenance links exist (PBI → spike; Tasks → PBI). Verify via
   `list-child-work-items`, not the add command's output.
+- The stubs are spike-origin, so the Step 2b adversarial draft critique must
+  **not** run — the Record Block's critique line reads
+  `skipped (spike provenance)`.
 
 ### Phase 4 — Negative test: the DoR gate
 Before planning the real PBI, hand-create one **deliberately vague sibling
@@ -121,6 +133,19 @@ against **it**:
 - Re-run it once unchanged: expected **no duplicate** comment (idempotency).
 - Do NOT test `dor-waiver` unless the human explicitly posts one.
 Record any divergence. Leave the vague item for Phase 9 cleanup.
+
+### Phase 4b — No-spike refine (the second entry path)
+After the gate test, run `refine-workitem` against the same vague sibling —
+the only e2e coverage of the no-spike entry. Evaluate:
+- The Step 2b adversarial draft critique **runs** (no spike provenance; a
+  hand-created item has no stub footer) — the Record Block's critique line
+  reads `ran (no spike provenance) — <k> finding(s) asked, …`.
+- Critique findings surface as interrogation questions that cite the body's
+  **silence** (there is no spike to cite), and the round still respects the
+  interrogation rules checked in Phase 3.
+If refinement completes, the item now passes the DoR — the Phase 4 gate
+result stands (it ran against the pre-refinement body). The refined sibling
+is still left for Phase 9 cleanup, not built.
 
 ### Phase 5 — Plan the real PBI (Branch A)
 Run `build-from-workitem` against the refined PBI. Evaluate:

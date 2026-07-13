@@ -56,8 +56,13 @@ its child Tasks one at a time (see Branch A and Branch C).
 
 The child Tasks are **provisional until plan approval** (this section owns
 that contract — other skills link here rather than restating it): refinement
-slices by AC against the spike's snapshot of the code, while planning (A1 step
-2a) is where the slicing first meets real code. The plan carries any
+slices by AC against its snapshot of the code (the spike findings, or the
+unit body for a no-spike unit), while planning (A1 step 2a) is where the
+slicing first meets real code. That snapshot-then-reconcile split is
+deliberate: `refine-workitem` is the snapshot-slicer because DoR-9 — a Hard
+item — requires the Tasks to exist at refinement time, so what refine
+guarantees is that structural role, not slice-count accuracy; the plan is
+the reconciler. The plan carries any
 corrections in its **Proposed Task Changes** section; the human's
 `agent-ready` approves them, and the build applies them before implementing
 (Step 7a) — so the Tasks the build drives, and the board state they report,

@@ -1,235 +1,194 @@
 ---
 name: refine-workitem
-description: Turn a reviewed Spike or a spike-produced PBI stub into a buildable PBI with testable acceptance criteria and child Tasks. Runs one structured interrogation round with the human to pin down edge cases, error behavior, scope boundaries, and terms, then creates the buildable unit only when it passes the Definition of Ready. Prequel to build-from-workitem; sequel to create-spike. Trigger keywords - refine work item, refine spike, refine stub, backlog refinement, groom work item, create PBI, acceptance criteria, definition of ready, make buildable, refine backlog item.
+description: Turn PBI stub(s) produced by create-spike's resolve branch — or no-spike units (PBIs authored by a human, no spike provenance) — into buildable PBIs with testable acceptance criteria and child Tasks. Accepts one or more related units per session; shared context is read once, then one structured interrogation round per unit pins down edge cases, error behavior, scope boundaries, and terms. Each unit is created only when it passes the Definition of Ready. Prequel to build-from-workitem; sequel to create-spike. Trigger keywords - refine work item, refine stub, backlog refinement, groom work item, create PBI, acceptance criteria, definition of ready, make buildable, refine backlog item.
 ---
 
 # Refine Work Item
 
-Turn a reviewed **Spike** — or a spike-produced **PBI stub** — into the
-**buildable unit** (`Product Backlog Item` / `User Story` / `Issue`) with
-testable acceptance criteria and child Tasks — ready for
-`build-from-workitem`.
-
-It is an **orchestrator** (the "when"): every ADO call goes through the
-`azure-devops` skill, every piece of posted content through the
-`workitem-templating` skill (see `AGENTS.md`, "Skills").
+Turn **PBI stub(s)** — from `create-spike`'s resolve branch or a Step 2a
+split — or **no-spike unit(s)** (defined in Step 1) into **buildable units**
+(`Product Backlog Item` / `User Story` / `Issue`) with testable acceptance
+criteria and child Tasks, ready for `build-from-workitem`. One session
+handles **one or more related units**, each with its own interrogation
+round. It is an **orchestrator** (the "when"): every ADO call goes through
+`azure-devops`, every posted content piece through `workitem-templating`
+(`AGENTS.md`, "Skills").
 
 ## Configuration
 
-Read `ado.config.yml` at the example root — connection details, state tag
-names, and marker/token values; every tag or marker name in this skill means
-the value configured there (`tags.*` / `markers.*` / `tokens.*`). The only tag
-this skill applies is `review-ready` (`tags.review_ready`).
+Read `ado.config.yml` at the example root — every tag, marker, or token name
+in this skill means the value configured there (`tags.*` / `markers.*` /
+`tokens.*`). The only tag this skill applies is `review-ready`
+(`tags.review_ready`).
 
 ## Prerequisites
 
 - The `az` CLI with the `azure-devops` extension, authenticated via `az login`
   (Entra ID). See the `azure-devops` skill's setup section.
-- A Spike work item that a human has reviewed, or a PBI stub a human created
-  via `create-spike`'s resolve branch. Running this skill against either
-  **is** the human's signal that the findings are accepted — do not
-  additionally ask for confirmation of the spike itself.
+- One or more **PBI stubs** or **no-spike units** — never a raw Spike (Step 1
+  routes those back). Running against a stub **is** the human's acceptance
+  signal for the spike's findings — do not ask again.
 
 ## Core principle: this skill interrogates the human
 
 `create-spike` maps a vague idea to the *codebase*; this skill maps it to
-*decided behavior*. A good refinement is a decision-extraction exercise: the
-agent drafts acceptance criteria from the spike, finds the blanks (edge cases,
-error behavior, scope boundaries, ambiguous terms), and asks the human to fill
-exactly those blanks — **one structured round**. The output must pass the
-**Definition of Ready** (`workitem-templating`
+*decided behavior*. Refinement is decision extraction: draft acceptance
+criteria from the unit (and the spike findings its provenance link leads to),
+find the blanks (edge cases, error behavior, scope boundaries, ambiguous
+terms), and ask the human to fill exactly those — **one structured round per
+unit**. The output must pass the **Definition of Ready** (`workitem-templating`
 [definition-of-ready.md](../workitem-templating/references/definition-of-ready.md));
 a PBI that fails a Hard item is never created.
 
 ## Workflow Overview
 
 ```
-User provides a Spike or PBI-stub ID (or, fallback, a plain-language description)
-  │
-  ├─ Step 1: Fetch the input item; extract behavior decisions already made
-  │
-  ├─ Step 2: Draft — candidate ACs, non-goals, constraints, Task slices
-  │
-  ├─ Step 2a: Right-size check — split an oversized spike
-  │   (container Feature/Epic + refine first PBI, siblings as stubs)
-  │
-  ├─ Step 3: Interrogation round (ONE round, batched questions)
-  │   └─ references/interrogation.md
-  │
-  ├─ Step 4: Author + self-check against the Definition of Ready
-  │   └─ Hard failure → resolve with the human, do NOT create yet
-  │
-  ├─ Step 5: Create the buildable unit + child Tasks; link hierarchy +
-  │   provenance; tag review-ready
-  │
-  └─ Step 6: Report URLs and next steps
+User provides related stub/PBI ID(s) (or, fallback, a plain-language description)
+  ├─ 1: Fetch the unit(s); relatedness gate; route back raw Spikes
+  ├─ 2: Draft per unit — candidate ACs, non-goals, constraints, Task slices
+  ├─ 2a: Right-size check per unit — split an oversized unit
+  ├─ 2b: Adversarial draft critique per no-spike unit (spike provenance → skip)
+  ├─ 3: Optional shared preamble, then ONE round per unit … then, per unit:
+  ├─ 4:   Author + self-check against the DoR (Hard failure → do NOT create)
+  ├─ 5:   Create/fill the unit + child Tasks; tag review-ready
+  └─ 6: Report the whole set — URLs and next steps
 ```
 
-## Step 1: Fetch the Input Item
+| Step | Owns | Reference (open when the step says so) |
+| --- | --- | --- |
+| 2a (heuristic fired) | The split procedure | [references/split.md](references/split.md) |
+| 2b (no spike provenance) + 3 | The critique procedure; the round's rules | [references/interrogation.md](references/interrogation.md) |
+| 5 | The create/fill op sequence | [references/create.md](references/create.md) |
 
-The user provides a work-item ID. Strip any leading `#`, fetch via the
-`azure-devops` `fetch-work-item` op, and confirm the item itself is not
-closed/removed — otherwise report and stop. Two accepted inputs:
+## Step 1: Fetch the Input Unit(s)
 
-- **A Spike** The investigation lives in the spike's **findings comment** (`markers.findings`
-  — fetch the comments, not just the description; the description holds only
-  the problem statement).
-- **A PBI stub** produced by `create-spike`'s resolve branch or a Step 2a
-  split: a buildable unit whose body is story + non-goals only, linked
-  `related` to its originating spike. Follow that provenance link to the
-  spike and read its findings comment — the *spike* being closed is expected
-  (resolve closes it); only the stub itself must be open. The stub's story
-  bounds this refinement's scope, and its non-goals (including sibling stubs'
+Strip any leading `#` from the provided ID(s), fetch each via the
+`azure-devops` `fetch-work-item` op, and confirm it is not closed/removed —
+otherwise report and stop. Two accepted inputs:
+
+- **A PBI stub** (from `create-spike`'s resolve branch or a Step 2a split):
+  story + non-goals only, linked `related` to its originating item. Follow
+  that link and read the spike's **findings comment** (`markers.findings` —
+  in the comments, not the description) — the raw material for ACs and Task
+  slices. A closed *spike* is expected; only the stub must be open. The
+  stub's story bounds the scope; its non-goals (including sibling stubs'
   scopes) carry into the PBI unchanged.
+- **A no-spike unit** — a human-authored PBI or (via the fallback below) a
+  plain-language description: anything without spike provenance. Its body is
+  the raw material; the round carries more weight — expect more blanks.
 
-In both cases read the findings carefully; the **What Would Need to Change**,
-**Proposed Approach**, **Risks & Open Questions**, and **Test Considerations**
-sections are the raw material for ACs and Task slices. A stub with no
-`related` spike, or a spike with no findings comment, gets the fallback
-treatment below.
+**Route-back guard.** A fetched Spike is routed back — report and stop for
+that item: resolve it via `create-spike` first (a human applies `spike-pbi`;
+resolve creates the stubs; a spike closed unresolved is reopened first).
 
-**Fallback — no spike.** The user may give a plain-language description
-directly. Proceed, but say explicitly that skipping the spike loses the
-codebase investigation, and recommend `create-spike` first for anything
-non-trivial. The interrogation round then carries more weight — expect more
-blanks.
+**Relatedness gate (multi-unit).** All units in one session must share the
+same originating spike (via `related` links) *or* the same parent Feature —
+*or* the human explicitly asserts relatedness; record that assertion in each
+unit's Context section. Unrelated → separate sessions. Recommend ≤ 3 units
+(hygiene, not a hard cap). Read the shared context **once**.
+
+**Fallback — no work item.** A plain-language description is accepted:
+proceed, but say explicitly that skipping the spike loses the codebase
+investigation (recommend `create-spike` first for anything non-trivial); the
+PBI is created only at Step 5, after the DoR self-check.
 
 ## Step 2: Draft
 
-Before asking the human anything, draft privately:
+Per unit, before asking the human anything, draft privately: **candidate ACs**
+in the standard format with `[edge]`/`[error]` tags (`workitem-templating`
+[pbi-work-item.md](../workitem-templating/references/pbi-work-item.md));
+**candidate non-goals** (everything adjacent-but-out-of-scope or deliberately
+not handled); **constraints** (compatibility/perf/security); and **Task
+slices** (independently implementable and testable, each covering ≥ 1 AC —
+slice invariant in `pbi-work-item.md`). Then audit the draft against the
+**DoR** and mark every blank: an invented `[edge]`/`[error]` AC, a term with
+two readings, an open scope boundary. Those blanks — not open-ended questions
+— are what Step 3 asks about.
 
-1. **Candidate ACs** in the standard format (`workitem-templating`
-   [pbi-work-item.md](../workitem-templating/references/pbi-work-item.md)):
-   scenario ACs for behavior, rule ACs for invariants, `[edge]`/`[error]` tags.
-2. **Candidate non-goals** — everything the spike flagged as adjacent but out
-   of scope, plus anything the proposed approach deliberately doesn't handle.
-3. **Constraints** — compatibility/perf/security notes from the spike.
-4. **Task slices** — independently implementable, independently testable
-   slices, each covering ≥ 1 AC (see the Task body format and slice invariant
-   in `pbi-work-item.md`).
+## Step 2a: Right-Size Check (split an oversized unit)
 
-Then audit the draft against the **DoR** and mark every blank: an `[edge]` or
-`[error]` AC you had to invent, a term with two readings, a scope boundary the
-spike left open. Those blanks — not open-ended questions — are what Step 3 asks
-about.
-
-## Step 2a: Right-Size Check (split oversized spikes)
-
-A spike is not guaranteed to fit one PBI. The size caps are owned by **DoR-13**
-(`workitem-templating`
-[definition-of-ready.md](../workitem-templating/references/definition-of-ready.md));
-this step applies them at authoring time, before the interrogation round.
-Check the **split heuristics** — any one firing means the spike is carrying
-more than one buildable unit:
+An input unit is not guaranteed to fit one PBI. The size caps are owned by
+**DoR-13** (`definition-of-ready.md`); this step applies them before the
+unit's round. Any **split heuristic** firing means more than one buildable
+unit:
 
 - The one-sentence story needs an **"and" joining two capabilities**.
 - The draft exceeds a **DoR-13 cap** (AC count or Task-slice count — the
   numbers live only there).
 - The blanks form **more than one independent decision-set** (answers to one
-  set don't constrain the other) — the single batched round in Step 3 cannot
-  honestly cover two sets.
+  set don't constrain the other) — one round cannot honestly cover two sets.
 
-**No heuristic fires** → proceed to Step 3 as one PBI (the normal path).
+No heuristic fires → proceed to Step 2b as one PBI (the normal path). Any
+fires → follow **[references/split.md](references/split.md)** (propose the
+partition, narrow this unit in place to the first partition, stub the
+siblings), then continue with Steps 2b–6 for the narrowed unit.
 
-**Any heuristic fires** → follow the split procedure in
-**[references/split.md](references/split.md)** (propose the partition, create
-the container, refine the first partition, stub the siblings), then continue
-with Steps 3–6 for the first partition only.
+## Step 2b: Adversarial Draft Critique (no-spike units)
 
-## Step 3: Interrogation Round
+Runs per unit, after its right-size check (never on a draft about to be
+split) and before Step 3 — every unit finishes Steps 2–2b before Step 3
+starts, so a shared-type finding can still feed the preamble. The trigger is
+mechanical: no spike provenance → run; spike provenance → skip (a human may
+still request one — allow it). The provenance walk, the sub-agent call, the
+four attack questions, the finding disposition, and the route-to-spike arm
+are owned by **[references/interrogation.md](references/interrogation.md)**;
+open it.
 
-Run **one** structured, batched question round with the human. The round's
-rules — question derivation, batching and format, the follow-up policy, and
-how answers fold back into the draft — are owned by
+## Step 3: Interrogation Rounds
+
+Blanks shared by the whole unit set (e.g. one error policy for all siblings)
+may be asked **once**, in an optional preamble batch; every shared answer
+folds into **every** unit's body. Then run **one** structured, batched round
+**per unit, sequentially** — every rule of the round is owned by
 **[references/interrogation.md](references/interrogation.md)**; open it now
-and follow it.
-
-One orchestration constraint lives here: on a split (Step 2a), the round
-covers **only the first partition's** decision-set — sibling stubs get their
-own round when they are refined.
+and follow it. No cap arithmetic across units. On a split (Step 2a),
+the round covers **only the narrowed unit's** decision-set — sibling stubs get
+their own round when they are refined.
 
 ## Step 4: Author and Self-Check (authoring-time DoR)
 
-Fill the **PBI work-item body** and **child Task bodies** from
-`workitem-templating` with the decided content. Run the **Definition of Ready**
-checklist:
+Per unit, immediately after its round: fill the **PBI work-item body** and
+**child Task bodies** from `workitem-templating` with the decided content,
+then run the **Definition of Ready** checklist:
 
 - **All Hard items pass** → append the **Record Block** (from
-  `definition-of-ready.md`) to the PBI body and proceed to Step 5.
+  `definition-of-ready.md`, including its critique line) to the PBI body and
+  proceed to Step 5.
 - **Any Hard item still fails** → do **not** create the PBI. Tell the human
   which DoR items fail and exactly what decision is missing; resolve and
-  re-check. (This is the one place in the pipeline where blocking on the human
-  is the correct behavior — refinement *is* the conversation.)
+  re-check. (Blocking on the human is correct here — refinement *is* the
+  conversation.)
 
 ## Step 5: Create the Work Items
 
-All via the `azure-devops` skill:
-
-1. **Detect the buildable-unit type** — the `detect-process` /
-   `list-work-item-types` ops own the process → type mapping. Never hardcode.
-2. **Create the buildable unit** — `create-work-item` with the HTML PBI body.
-   Title in conventional-commit format: `<type>: <concise description>`
-   (`<type>` ∈ config `commit_types`, taken from the spike's Scope
-   Assessment). Set the `review-ready` tag at creation. Do **not** apply
-   `agent-ready` (human-only — restated deliberately; owner:
-   `build-from-workitem`) or `triage-needed`.
-   **Stub input (Step 1):** do not create a new item — fill the stub in place
-   with the completed PBI body (`azure-devops` `update-work-item` op) and add
-   the `review-ready` tag (`add-tag`); its title and `related` spike link
-   already exist, so item 4's spike link is a no-op.
-3. **Create each child Task** — `create-work-item --type Task` with the Task
-   body, then `link-work-items` (relation `parent`, pointing at the buildable
-   unit). Verify the links via `list-child-work-items`, not the add command's
-   return value (known gotcha).
-4. **Provenance links** — `link-work-items` (relation `related`) from the
-   buildable unit to the Spike; parent it under the Feature if one exists
-   (including a container created by a Step 2a split).
-
-A trivially small unit may be created **single-slice** (no child Tasks) — then
-the PBI body must say so explicitly (DoR-9).
-
-**Delegating this step.** Items 2–4 (and a Step 2a split's container + stubs)
-are a pure write batch — prefer the `ado-ops` sub-agent per the `azure-devops`
-skill's *Delegated batch writes* section (mechanism, thresholds, and
-partial-failure recovery live there). Item 1 (`detect-process`) stays inline —
-its output drives this skill's own decisions. **Stub-input exception:** the
-stub-fill variant of item 2 is an update to an existing item plus an
-`add-tag`, neither of which the ado-ops manifest expresses — run item 2
-inline and delegate only items 3–4 (the child Tasks and links). Fold the
-returned IDs into Step 6.
-
-The child Tasks are the **contract slicing** — by AC, from the spike's snapshot
-of the code — and are **provisional until plan approval**. That contract (who
-may adjust them, when, and how) is owned by `build-from-workitem`'s
-*Child-Task Contract* section; do not treat a later Task adjustment as a
-refinement failure.
+Runs per unit, immediately after its Step 4 — never batched. The op sequence
+— type detection, fill-or-create, child Tasks, links, tagging, ado-ops
+delegation, and the death/resume rule this timing buys — is owned by
+**[references/create.md](references/create.md)**; open it.
 
 ## Step 6: Report
 
-Report via the `azure-devops` `report-urls` op:
+Report via the `azure-devops` `report-urls` op, once for the whole set: each
+buildable unit's web URL (clickable) with its child Task IDs; on a split, the
+sibling stub IDs (and the container's URL, if created) with a reminder that
+each stub needs refinement via `refine-workitem` before it can build; and a
+2–3 sentence summary per unit — the decisions made, not a findings
+restatement. Next step:
 
-- The buildable unit's web URL (clickable) and the child Task IDs.
-- On a split: the container's URL and the sibling stub IDs, with a reminder
-  that each stub needs its own `refine-workitem` run before it can build.
-- A 2–3 sentence summary: what was decided in refinement (the answers that
-  became ACs/non-goals), not a restatement of the spike.
-- Next step:
-
-> Review the PBI. When you're satisfied, run `build-from-workitem` on it —
-> building still requires a human to apply the `agent-ready` tag. (The full
-> chain is in `AGENTS.md`, "Workflow Chain".)
+> Review the PBI(s). When you're satisfied, run `build-from-workitem` — one
+> PBI at a time; building still requires a human to apply the `agent-ready`
+> tag. (The full chain is in `AGENTS.md`, "Workflow Chain".)
 
 ## Design Principles
 
 1. **Decisions in, ambiguity out.** Every question asked must convert directly
    into an AC, a non-goal, or a defined term in the PBI body. If an answer
    doesn't change the artifact, the question was noise.
-2. **Never create below the bar.** A PBI failing a Hard DoR item is not created
-   — there is no "create it now, refine it later"; that recreates the unowned
-   hop this skill exists to close.
+2. **Never create below the bar.** A PBI failing a Hard DoR item is not
+   created — "create now, refine later" recreates the unowned hop this skill
+   exists to close.
 3. **The PBI must stand alone.** `build-from-workitem`'s DoR gate re-checks it
-   from the body text only; anything agreed in conversation but not written
-   into the description does not exist.
-4. **Don't re-investigate.** The spike owns the codebase mapping. This skill
-   reads it; it does not launch its own code exploration (at most, spot-check a
-   file to phrase an AC precisely).
+   from the body text only; anything not written into the description —
+   including shared-preamble answers — does not exist.
+4. **Don't re-investigate.** The spike owns the codebase mapping; this skill
+   reads it — at most, spot-check a file to phrase an AC precisely.

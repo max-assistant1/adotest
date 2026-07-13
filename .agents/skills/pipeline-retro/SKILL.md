@@ -47,7 +47,8 @@ produces an edit.
 | Gap class | Owning file |
 | --- | --- |
 | A *class* of missing decision (edge/error/scope) that refinement should extract | `refine-workitem/references/interrogation.md` (question-derivation table) |
-| A wrong split decision on an oversized spike | `refine-workitem/SKILL.md` Step 2a (heuristics) or `refine-workitem/references/split.md` (procedure); size caps live in DoR-13 |
+| ↳ subcase: a contract defect on a no-spike unit that the draft critique missed | same file — the adversarial-draft-critique section (attack questions / trigger) |
+| A wrong split decision on an oversized unit | `refine-workitem/SKILL.md` Step 2a (heuristics) or `refine-workitem/references/split.md` (procedure); size caps live in DoR-13 |
 | A marker/token value or state-tag name | `ado.config.yml` (`markers.*` / `tokens.*` / `tags.*`) — formats live in `workitem-templating/SKILL.md` |
 | A readiness gap the DoR should have blocked | `workitem-templating/references/definition-of-ready.md` (checklist — see growth rule below) |
 | An AC format weakness (untestable phrasing slipped through) | `workitem-templating/references/pbi-work-item.md` |

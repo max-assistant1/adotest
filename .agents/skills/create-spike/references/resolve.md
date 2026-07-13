@@ -33,9 +33,10 @@
 6. **Report**: the stub URLs (`report-urls`), the closed spike, and the next
    step —
 
-   > Each stub needs its own `refine-workitem` run (acceptance criteria, child
-   > Tasks, Definition of Ready) before it can build. (The full chain is in
-   > `AGENTS.md`, "Workflow Chain".)
+   > Each stub needs refinement via `refine-workitem` (acceptance criteria,
+   > child Tasks, Definition of Ready) before it can build — related stubs may
+   > be refined together in one session. (The full chain is in `AGENTS.md`,
+   > "Workflow Chain".)
 
 **Delegating the write batch.** With two or more stubs, Steps 3 and 5 are a
 pure write batch (CREATE / LINK / SET-STATE / VERIFY) — prefer the `ado-ops`
