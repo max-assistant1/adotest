@@ -13,7 +13,7 @@ so each can evolve independently:
 
 | Skill | Concern | Responsibility |
 | --- | --- | --- |
-| `create-spike` | Orchestration (the "when") | Investigates a plain-language problem via `principal-engineer-reviewer`, then creates a **Spike** work item with the findings. Prequel to `refine-workitem`. Delegates all tracker calls and content to the two layer skills. |
+| `create-spike` | Orchestration (the "when") | Stateful state machine over a **Spike**'s tags + findings comment: stub → deep investigation via `principal-engineer-reviewer` → findings comment → human feedback loop → human-only outcome tags → PBI stubs or drop-close. Delegates all tracker calls and content to the two layer skills. |
 | `refine-workitem` | Orchestration (the "when") | Turns a reviewed Spike into the **buildable unit** + child Tasks: one interrogation round with the human, testable `AC-n` acceptance criteria, Definition-of-Ready self-check. Splits an oversized spike into a container Feature + sibling PBI stubs, refining one PBI at a time. Prequel to `build-from-workitem`. |
 | `build-from-workitem` | Orchestration (the "when") | Stateful state machine over a work item's tags + comments: DoR gate → plan (+ adversarial critique, AC traceability, proposed Task changes) → human `agent-ready` gate → Task reconciliation → build → verify → PR. Delegates all tracker calls and content to the two layer skills. |
 | `review-workitem-pr` | Orchestration (the "when") | Fresh-session, advisory review of a PR against its work item's ACs and the approved plan; posts a verdict comment on the PR. Never merges, never tags. |
@@ -27,11 +27,18 @@ This section is the **single owner** of the pipeline chain. Skills link here
 ("`AGENTS.md`, Workflow Chain") instead of describing their neighbors'
 internals — keep next-step prose in the skills to one sentence.
 
-- **Spike path:** `create-spike` investigates a plain-language problem → creates
-  a **Spike** work item. Human reviews the findings.
-- **Refine path:** `refine-workitem` interrogates the human against the spike's
-  blanks → creates the buildable unit (testable ACs, Definition-of-Ready
-  record) + child Tasks, linked to the spike.
+- **Spike path:** `create-spike` is stateful: creates a **Spike** stub →
+  investigates → posts the findings comment → iterates on human comments. A
+  human resolves it via the human-only outcome tags: `spike-pbi` creates
+  provenance-linked **PBI stubs** (story + non-goals, deliberately below the
+  Definition of Ready) and closes the spike; `spike-drop` closes it with the
+  reasoning preserved.
+- **Refine path:** `refine-workitem` interrogates the human against the
+  blanks → produces the buildable unit (testable ACs, Definition-of-Ready
+  record) + child Tasks. It accepts either the spike itself or a
+  spike-produced **PBI stub** (following the stub's `related` link back to
+  the spike's marked **findings comment** — findings live there, not in the
+  description); a stub is filled in place, not duplicated.
 - **Build path:** `build-from-workitem` gates on the Definition of Ready, plans
   (with adversarial critique + AC-traceability table + proposed Task changes —
   the child Tasks are provisional until plan approval), waits for the human-only
@@ -53,11 +60,14 @@ GitHub `state:*` labels map to Azure DevOps **work-item Tags** (configured in
 
 | Tag | Meaning |
 | --- | --- |
-| `triage-needed` | Not yet triaged — build skill stops. |
-| `review-ready` | Plan posted, awaiting human review. |
+| `triage-needed` | Not yet triaged — build skill stops. Human-applied; no skill in this example sets it (triage is out of scope). |
+| `review-ready` | Plan (build) or findings (spike) posted, awaiting human review. |
 | `agent-ready` | **Human-only gate.** Authorizes the agent to build. An agent must never apply this tag. |
 | `in-progress` | Build underway. |
 | `pr-opened` | PR created and linked to the work item. |
+| `investigating` | Spike investigation underway (stub created, findings pending). |
+| `spike-pbi` | **Human-only gate.** Resolves the spike into PBI stub(s). An agent must never apply it. |
+| `spike-drop` | **Human-only gate.** Resolves the spike as no-action. An agent must never apply it. |
 
 Two states ride on **comment tokens** rather than tags (to avoid tag
 proliferation): `tokens.refinement_needed` (posted by the build skill's DoR

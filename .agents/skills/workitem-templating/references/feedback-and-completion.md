@@ -14,6 +14,9 @@ respond.
 <p>&lt;response addressing the feedback&gt;</p>
 ```
 
+(`create-spike` reuses this template with the spike-conversation marker and an
+optional findings-updated line — see [spike-findings.md](spike-findings.md).)
+
 ## Completion Comment
 
 Posted on the work item after the PR is opened.

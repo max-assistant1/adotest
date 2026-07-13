@@ -10,7 +10,7 @@ revision history in the footer.
 <blockquote>🏗️ <b>build-plan</b></blockquote>
 <h2>Implementation Plan</h2>
 <p>
-  <b>Work item type:</b> <code>&lt;feat|fix|refactor|chore|perf|docs&gt;</code><br>
+  <b>Work item type:</b> <code>&lt;a type from config commit_types&gt;</code><br>
   <b>Complexity:</b> &lt;Low|Medium|High&gt;<br>
   <b>Confidence:</b> &lt;High — clear path | Medium — some unknowns | Low — needs discussion&gt;
 </p>

@@ -282,17 +282,11 @@ runner summary. Include every test that ran; note skips and why.
 
 #### Update tags
 
-Remove `in-progress` and `review-ready`, and add `pr-opened`. Note the asymmetry
-(see `azure-devops` `add-tag` / `remove-tag`): **adding** `pr-opened` is a simple
-`--fields` union add, but **removing** `in-progress`/`review-ready` requires the
-REST `op: replace` path with a `vso.work_write` PAT — a shorter `--fields` write
-will *not* remove them. Always re-read fresh tags first and **preserve the
-human-applied `agent-ready`** in the rebuilt string; never drop it.
-
-Since this step both adds and removes, the simplest path is a **single**
-`op: replace` to the final rebuilt string (here `agent-ready; pr-opened`): the
-replace sets the whole Tags value, so it drops `in-progress`/`review-ready` and
-adds `pr-opened` in one call — no separate union add needed.
+Remove `in-progress` and `review-ready`, and add `pr-opened`. Per the tag
+asymmetry rule (header above; mechanics in `azure-devops` `remove-tag`), do
+it as a **single** REST `op: replace` to the final rebuilt string (here
+`agent-ready; pr-opened`) — one call drops both tags and adds `pr-opened`.
+Re-read fresh tags first and **preserve the human-applied `agent-ready`**.
 
 #### Report
 
@@ -308,7 +302,8 @@ have completed.
 
 1. Check for an existing branch matching the work-item ID, anchored to the
    `<prefix>/<id>-` convention so a bare digit match doesn't false-positive
-   (`git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"`).
+   (`git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"` —
+   the alternation is config `commit_types`, rendered with the defaults).
 2. If found, check it out and inspect state (uncommitted? committed but not
    pushed? pushed but no PR?).
 3. Resume from the appropriate step (9, 10, 12, or 13). If any child Task is

@@ -6,7 +6,7 @@ description: >
   experience, and security. This includes code reviews, plan audits,
   architecture reviews, security assessments, or when building engineering
   and development plans from requirements. The pipeline invokes it for the
-  create-spike deep investigation (Step 2), the build-from-workitem plan and
+  create-spike deep investigation (Branch A), the build-from-workitem plan and
   adversarial critique (A1 / A1a), and the review-workitem-pr verification
   passes (Step 3). Use proactively after significant code changes or before
   merging. Not for implementation — that belongs to senior-swe-implementer.

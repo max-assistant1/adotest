@@ -9,8 +9,9 @@ work items + Azure Repos), keeping the same file structure and skill split.
 - `ado.config.yml` — the single config seam (org/project/repo, state tags,
   verify commands). Fill this in first.
 - `.agents/skills/`
-  - `create-spike/` — investigates a problem and creates a Spike work item
-    (prequel to `refine-workitem`).
+  - `create-spike/` — stateful spike lifecycle: investigates a problem,
+    records findings on a Spike work item, iterates on feedback; a human
+    resolves it into PBI stubs or drops it (prequel to `refine-workitem`).
   - `refine-workitem/` — turns a reviewed Spike into a buildable PBI with
     testable acceptance criteria + child Tasks (prequel to `build-from-workitem`).
   - `build-from-workitem/` — orchestrator (state machine over a work item:
@@ -28,6 +29,7 @@ work items + Azure Repos), keeping the same file structure and skill split.
 1. Fill in `ado.config.yml` for your organization, project, and repository.
 2. Complete the setup in `.agents/skills/azure-devops/SKILL.md`
    (`az extension add --name azure-devops`, `az login`, `az devops configure`).
-3. Chain the skills: `create-spike` → human review → `refine-workitem` →
+3. Chain the skills: `create-spike` (investigate → findings → human review) →
+   `refine-workitem` →
    `build-from-workitem` (human applies `agent-ready`) → `review-workitem-pr`
    → human merge; `pipeline-retro` when something slips through.

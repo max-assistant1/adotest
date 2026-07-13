@@ -12,21 +12,17 @@ This skill operates as a stateful workflow — it can be run repeatedly against
 the same work item. Each invocation inspects the work item's **tags**, plan
 comment, and discussion history to determine the correct next action.
 
-This is the **orchestrator** (the "when"). It delegates every ADO call to the
-`azure-devops` skill and every piece of content to the `workitem-templating`
-skill:
-
-- **`azure-devops`** — fetch work item + comments, read/write tags, add/edit
-  comments, detect conflicts, create the PR, resolve identity.
-- **`workitem-templating`** — comment markers, build-plan body, feedback and
-  completion comments, PR title/body, branch naming.
+This is an **orchestrator** (the "when"): every ADO call goes through the
+`azure-devops` skill, every piece of posted content through the
+`workitem-templating` skill (see `AGENTS.md`, "Skills").
 
 ## Configuration
 
-Read `ado.config.yml` at the example root. It provides the connection details,
-the state **tag** names, the `verify.precommit` / `verify.e2e` commands, and
-`docs_impact_paths`. Everywhere this skill says a tag name (e.g. `agent-ready`),
-it means the value configured under `tags.*`.
+Read `ado.config.yml` at the example root — connection details, state tag
+names, and marker/token values; every tag or marker name in this skill means
+the value configured there (`tags.*` / `markers.*` / `tokens.*`). This skill
+also uses the `verify.precommit` / `verify.e2e` commands and
+`docs_impact_paths`.
 
 ## Prerequisites
 
@@ -50,29 +46,33 @@ it means the value configured under `tags.*`.
   `mise exec -- az`) fails from the code repo — run every `az` command from the
   example dir, per the "all `az` runs from the example dir" rule above.
 
-## Provenance: spike → feature → buildable unit → tasks
+## Provenance: spike → stub → buildable unit → tasks
 
-The buildable work item this skill targets usually sits in a hierarchy:
+The buildable work item this skill targets usually sits in a chain:
 
 ```
-Spike (a PBI/Issue tagged `spike` — investigation) ──produces──▶ Feature
-                                                                   └─ buildable unit  ← the build target
-                                                                        ├─ Task 1
-                                                                        ├─ Task 2
-                                                                        └─ Task 3
+Spike (investigation) ──spike-pbi──▶ PBI stub ──refine-workitem──▶ buildable unit  ← the build target
+                                                                     ├─ Task 1
+                                                                     ├─ Task 2
+                                                                     └─ Task 3
 ```
+
+(On a `refine-workitem` split, a container Feature/Epic additionally parents
+the buildable unit and its sibling stubs.)
 
 The **buildable unit** is the Scrum *Product Backlog Item*, Agile *User Story*,
 or Basic *Issue* (use the `azure-devops` `detect-process` op — never hardcode the
 type). It is decomposed into child **Tasks**, each an independently implementable
 slice. This skill plans against the buildable unit and implements its Tasks one
-at a time (see Branch A and Branch C). A *spike* is itself a buildable-unit type
-tagged `spike`; it is not the build target — the Feature/PBI it produces is.
+at a time (see Branch A and Branch C). A Spike is never the build target — the
+buildable unit refined from its stubs is.
 
-The Spike → buildable-unit hop is owned by the **`refine-workitem`** skill: it
-writes the acceptance criteria (`AC-n`), child-Task slices, and the Definition
-of Ready record that this skill's **Step A0 gate** re-checks before planning.
-Hand-written PBIs that skipped refinement still hit the same gate.
+The Spike → buildable-unit hop is split: `create-spike`'s resolve branch turns
+accepted findings into **PBI stubs**, and the **`refine-workitem`** skill makes
+a stub buildable — it writes the acceptance criteria (`AC-n`), child-Task
+slices, and the Definition of Ready record that this skill's **Step A0 gate**
+re-checks before planning. Hand-written PBIs that skipped refinement still hit
+the same gate.
 
 The child Tasks are **provisional until plan approval** (this section owns
 that contract — other skills link here rather than restating it): refinement
@@ -127,7 +127,7 @@ Fetch work item + comments + child Tasks
   │   → Add 'review-ready' tag
   │   → STOP
   │
-  ├─ Plan exists + new human comments since last agent response?
+  ├─ Plan exists + new human comments since the last agent activity?
   │   → Respond to each comment (quote context, address feedback)
   │   → Update the plan comment if feedback requires plan changes
   │   → STOP
@@ -181,7 +181,7 @@ Record the plan comment's `id` (needed to edit it in place) and its
 Using the state machine above, decide based on:
 
 1. Whether a plan comment exists.
-2. Whether any human comment is newer than the last agent comment (plan
+2. Whether any human comment is newer than the last agent activity (plan
    `modifiedDate` or the newest conversation comment's `createdDate`).
 3. Which tags are present (`review-ready`, `agent-ready`, `in-progress`,
    `pr-opened`).
@@ -197,7 +197,7 @@ depends on.
 | When you're… | Branch | Reference |
 | --- | --- | --- |
 | Generating the plan (no plan comment exists) | **Branch A: Generate the Plan** (A0–A3: DoR gate, plan, critique) | [references/plan.md](references/plan.md) |
-| Responding to human feedback newer than the last agent response | **Branch B: Respond to Feedback** (B1–B2) | [references/feedback.md](references/feedback.md) |
+| Responding to human feedback newer than the last agent activity | **Branch B: Respond to Feedback** (B1–B2) | [references/feedback.md](references/feedback.md) |
 | Building (`agent-ready` present, no `in-progress`/`pr-opened`) | **Branch C: Build** (Steps 4–14) | [references/build.md](references/build.md) |
 | Resuming an interrupted build (`in-progress` present) | **Branch D: Resume In-Progress Build** | [references/build.md](references/build.md) |
 | Wanting worked end-to-end examples of any run | **Example Usage** | [references/examples.md](references/examples.md) |

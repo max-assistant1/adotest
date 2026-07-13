@@ -12,13 +12,18 @@ repository: max-assistant                     # Azure Repos Git repository name
 
 # ── State tags (analogue of GitHub state:* labels) ──────────────────────────
 # These are free-form work-item Tags. The `agent_ready` tag is the HUMAN-ONLY
-# gate: an agent must never apply it. See build-from-workitem.
+# gate: an agent must never apply it (see build-from-workitem). The spike
+# outcome tags (`spike_pbi`, `spike_drop`) are the same rule class: human-only
+# decisions an agent must never apply (see create-spike).
 tags:
-  triage_needed: triage-needed
+  triage_needed: triage-needed   # human-applied; no skill in this example sets it
   review_ready: review-ready
   agent_ready: agent-ready       # HUMAN-ONLY — authorizes a build
   in_progress: in-progress
   pr_opened: pr-opened
+  investigating: investigating   # spike investigation underway (create-spike)
+  spike_pbi: spike-pbi           # HUMAN-ONLY — resolve spike: produce PBI stub(s)
+  spike_drop: spike-drop         # HUMAN-ONLY — resolve spike: no action, close
 
 # ── Agent comment markers & tokens ──────────────────────────────────────────
 # These literal strings are how agents identify their own comments when reading
@@ -30,6 +35,8 @@ markers:
   plan: build-plan                        # the single, edited-in-place plan comment
   conversation: build-from-workitem-agent # every other agent work-item comment
   pr_review: pr-review-agent              # the PR review verdict (PR comment)
+  findings: spike-findings                # the single, edited-in-place spike findings comment
+  spike_conversation: create-spike-agent  # every other create-spike work-item comment
 tokens:
   refinement_needed: refinement-needed    # DoR-gate failure notice (rides on markers.conversation)
   dor_waiver: dor-waiver                  # HUMAN-ONLY — overrides the DoR gate; agents never post it

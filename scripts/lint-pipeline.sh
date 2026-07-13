@@ -38,18 +38,20 @@ done
 # Non-owner files must use the config keys (markers.*, tokens.*) instead.
 # docs/ is exempt: E2E scenario briefs assert on rendered output by design.
 rule_files=$(printf '%s\n' $md_files | grep -v '^docs/')
-for tok in build-from-workitem-agent pr-review-agent refinement-needed dor-waiver; do
+for tok in build-from-workitem-agent pr-review-agent create-spike-agent refinement-needed dor-waiver; do
   hits=$(printf '%s\n' $rule_files \
         | grep -v '^\.agents/skills/workitem-templating/' \
         | xargs grep -ln -- "$tok" 2>/dev/null || true)
   [ -n "$hits" ] && say_fail "token '$tok' restated outside its owners:" $hits
 done
-# markers.plan ('build-plan') collides with the build-plan.md filename, so only
-# rendered-marker usage is flagged.
+# markers.plan ('build-plan') and markers.findings ('spike-findings') collide
+# with the build-plan.md / spike-findings.md filenames, so only rendered-marker
+# usage is flagged.
 hits=$(printf '%s\n' $rule_files \
       | grep -v '^\.agents/skills/workitem-templating/' \
-      | xargs grep -ln -e '🏗️ build-plan' -e '<b>build-plan</b>' 2>/dev/null || true)
-[ -n "$hits" ] && say_fail "rendered plan marker outside workitem-templating:" $hits
+      | xargs grep -ln -e '🏗️ build-plan' -e '<b>build-plan</b>' \
+                     -e '🔍 spike-findings' -e '<b>spike-findings</b>' 2>/dev/null || true)
+[ -n "$hits" ] && say_fail "rendered plan/findings marker outside workitem-templating:" $hits
 
 # 3 ── parameter literals only in their owner ─────────────────────────────────
 # DoR size caps (DoR-13 + checklist-length cap) → definition-of-ready.md

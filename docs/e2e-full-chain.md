@@ -86,13 +86,18 @@ to exercise the critique.
 
 ### Phase 1 — Spike
 Run `create-spike` with the problem statement above. Evaluate: one clarifying
-round at most, real codebase investigation (it should find `slugify`,
-`strip_accents`, `truncate` and their tests), everything in the work-item
-description, `review-ready` tag, and a next-step pointer to `refine-workitem`.
+round at most; the stub is created **before** the investigation (description =
+problem statement, tag `investigating`); real codebase investigation (it should
+find `slugify`, `strip_accents`, `truncate` and their tests); the findings land
+in the marked **findings comment** (not the description), ending with a
+Recommended Outcome; the tag swap to `review-ready`; and a next-step pointer.
 
 ### Phase 2 — Human review of the spike
 STOP. Report the spike URL and its key open decisions. Wait for the human to
 accept the findings (their instruction to continue is the acceptance signal).
+The spike outcome tags (`spike-pbi` / `spike-drop`) are human-only; this
+exercise proceeds on the compatibility path — `refine-workitem` run directly
+against the spike — so no outcome tag is required here.
 
 ### Phase 3 — Refine
 Run `refine-workitem` against the spike. This phase is the heart of the

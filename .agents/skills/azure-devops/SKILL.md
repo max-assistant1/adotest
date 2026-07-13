@@ -5,17 +5,11 @@ description: Talk to Azure DevOps Boards and Repos from an agent workflow. Fetch
 
 # Azure DevOps Integration
 
-This skill is the **integration layer** for the ADO agentic workflow. It exposes
-a set of named operations that other skills (`build-from-workitem`,
-`workitem-templating`) call by name. It is the **only** skill that runs `az`.
-
-Two other skills sit on top of it:
-
-- `build-from-workitem` — the orchestrator (the "when")
-- `workitem-templating` — the comment/PR bodies (the "what")
-
-This skill is the "how to talk to ADO". It contains no decision logic and no
-content templates — only the mechanics.
+This skill is the **integration layer** (the "how") for the ADO agentic
+workflow: a set of named operations the orchestrator skills call by name. It
+is the **only** skill that runs `az`, and it contains no decision logic and no
+content templates — only the mechanics. (The full skill decomposition is owned
+by `AGENTS.md`, "Skills".)
 
 ## Configuration
 
@@ -23,8 +17,8 @@ All connection and naming details come from `ado.config.yml` at the example
 root. Read it first. Referenced values below:
 
 - `organization`, `project`, `repository`
-- `tags.*` — the state tags (`triage-needed`, `review-ready`, `agent-ready`,
-  `in-progress`, `pr-opened`)
+- `tags.*` — the state tags (the full set and their meanings live in config
+  and `AGENTS.md`, "State Model")
 
 ## Global rules (apply to every operation)
 
@@ -40,12 +34,11 @@ so keep them in mind before opening any reference file.
   `--organization "$ORG_URL"` explicitly rather than relying on
   `az devops configure` defaults, which fresh contexts (sub-agents, new
   sessions) may not have set. All commands below include both.
-- **Work-item comments are HTML, not Markdown.** The discussion stores and
-  renders HTML. Markdown (`> `, `**`, `##`) is escaped and shown literally. The
-  `workitem-templating` skill therefore emits **HTML** comment bodies, and
-  comment classification matches an HTML-surviving literal (e.g. the
-  `markers.plan` value from config), not a Markdown prefix. (Azure Repos **PR** descriptions do render Markdown —
-  only work-item comments are HTML.)
+- **Work-item comments are HTML, not Markdown** (Azure Repos PR
+  descriptions/comments render Markdown). Markdown in a work-item comment is
+  escaped and shown literally; classify comments by an HTML-surviving literal
+  (e.g. the `markers.plan` value from config), not a Markdown prefix. The
+  format rule is owned by `workitem-templating`, "Format: HTML vs Markdown".
 
 ## ADO ≠ GitHub — behaviors to keep in mind
 
@@ -86,7 +79,9 @@ as an HTML **file** and passes a **write manifest** (CREATE / LINK /
 SET-STATE / VERIFY — the shape is owned by the agent definition) referencing
 those files; the agent reads this skill's references for command syntax and
 returns the created IDs. This keeps the command mechanics and reference reads
-out of the orchestrator's context.
+out of the orchestrator's context. On a `partial`/`blocked` report, recover
+the already-created IDs from it rather than re-creating (avoid orphan
+duplicates).
 
 Two boundaries:
 
@@ -95,4 +90,5 @@ Two boundaries:
   nothing from delegation — the data comes back into context anyway.
 - **Batch only.** Delegate when the phase has ≥ ~4 write operations; below
   that, the agent's invocation overhead exceeds the savings (e.g.
-  `create-spike`'s single create stays inline).
+  `create-spike`'s stub create stays inline; its multi-stub resolve batch
+  qualifies).

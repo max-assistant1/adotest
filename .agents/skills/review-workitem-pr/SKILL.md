@@ -14,20 +14,17 @@ verify but doesn't do what the PBI asked. It is deliberately run in a **fresh
 session** — the reviewer must not share context with the agent that built the
 change, or it inherits the same misunderstandings.
 
-This is an **orchestrator** (the "when"). It delegates every ADO call to the
-`azure-devops` skill and the verdict content to the `workitem-templating`
-skill:
-
-- **`azure-devops`** — `fetch-pr` (fields, linked work items, diff),
-  `fetch-work-item` + `fetch-comments` (ACs + plan), `list-pr-threads`,
-  `add-pr-comment`, `report-urls`.
-- **`workitem-templating`** — the **PR Review Verdict** template
-  ([pr-review-verdict.md](../workitem-templating/references/pr-review-verdict.md),
-  Markdown, PR-review marker `markers.pr_review`).
+This is an **orchestrator** (the "when"): every ADO call goes through the
+`azure-devops` skill, and the posted content is the `workitem-templating`
+**PR Review Verdict** template
+([pr-review-verdict.md](../workitem-templating/references/pr-review-verdict.md),
+Markdown, PR-review marker `markers.pr_review`). (See `AGENTS.md`, "Skills".)
 
 ## Configuration
 
-Read `ado.config.yml` at the example root for connection details. This skill
+Read `ado.config.yml` at the example root — connection details, state tag
+names, and marker/token values; every tag or marker name in this skill means
+the value configured there (`tags.*` / `markers.*` / `tokens.*`). This skill
 **never writes tags** and never touches `agent-ready`.
 
 ## Hard boundaries

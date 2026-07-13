@@ -12,8 +12,8 @@ response, address them.
 
 ### B1: Process Each Unanswered Human Comment
 
-For each human comment newer than the most recent agent comment (plan
-`modifiedDate` or the newest conversation comment):
+For each human comment newer than the last agent activity (plan
+`modifiedDate` or the newest conversation comment's `createdDate`):
 
 1. Read the comment.
 2. Quote the relevant portion using `>` blockquote syntax.

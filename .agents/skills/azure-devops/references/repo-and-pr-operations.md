@@ -40,6 +40,8 @@ Before building, check for an in-flight branch or PR for this work item.
 # Existing remote branch referencing the work-item id. Anchor the match to the
 # `<prefix>/<id>-` branch convention — a bare `grep -i "<id>"` false-positives on
 # any branch that merely contains the digits (e.g. `feat/1123-…` for id 11).
+# The alternation is config `commit_types`, rendered here with the defaults —
+# substitute if config changes.
 git fetch origin
 git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"
 

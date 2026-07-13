@@ -1,13 +1,12 @@
 ---
 name: workitem-templating
-description: The content templates for the ADO agentic build workflow — comment markers, the Spike and PBI work-item bodies, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, and branch naming. Pure content; contains no Azure DevOps calls. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
+description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, and branch naming. Pure content; contains no Azure DevOps calls. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
 ---
 
 # Work Item Templating
 
-This skill owns **all content** the ADO build workflow posts: comment markers,
-the Spike work-item body, the build-plan body, feedback/completion comments, the
-E2E attestation, and the PR title/body. It contains **no tracker calls** — the
+This skill owns **all content** the ADO build workflow posts — the full list
+is the Template Routing table below. It contains **no tracker calls** — the
 `azure-devops` skill posts whatever this skill produces.
 
 The orchestrator (`build-from-workitem`) decides *when* to use each template;
@@ -58,20 +57,36 @@ lives in a **PR** comment (Markdown, since PRs render Markdown):
 > 🔎 **pr-review-agent**
 ```
 
+**Findings marker** (`markers.findings`) — the spike's investigation findings
+live in a **single comment**, edited in place as the investigation deepens
+(via the `azure-devops` `edit-comment` op) — the spike's analogue of the plan
+comment. First element:
+
+```html
+<blockquote>🔍 <b>spike-findings</b></blockquote>
+```
+
+**Spike-conversation marker** (`markers.spike_conversation`) — every other
+`create-spike` work-item comment (feedback responses, resolution notices):
+
+```html
+<blockquote>🔍 <b>create-spike-agent</b></blockquote>
+```
+
 Two secondary tokens ride on the conversation marker rather than defining new
-markers: `tokens.refinement_needed` (a DoR-gate failure notice — see
-[definition-of-ready.md](references/definition-of-ready.md)) and
-`tokens.dor_waiver` (**human-only**; never posted by an agent — restated
-deliberately; owner: `build-from-workitem`).
+markers: `tokens.refinement_needed` (a DoR-gate failure notice) and
+`tokens.dor_waiver` (**human-only**; never posted by an agent). Both are owned
+by [definition-of-ready.md](references/definition-of-ready.md).
 
 ### Detecting markers when reading comments
 
 ADO returns comment `text` as HTML with entities encoded (`>` → `&gt;`, the
 emoji → `&#127959;️`). **Do not match the raw marker string.** Classify a comment
 by testing whether its `text` contains the configured token as a literal
-substring (`markers.plan` for the plan comment, `markers.conversation` for any
-other agent comment) — the ASCII tokens survive HTML encoding. Anything
-matching neither is a human comment.
+substring (`markers.plan` for the plan comment, `markers.findings` for the
+spike findings comment, `markers.conversation` / `markers.spike_conversation`
+for any other agent comment) — the ASCII tokens survive HTML encoding. Anything
+matching **no** configured marker is a human comment.
 
 ## Template Routing
 
@@ -79,7 +94,9 @@ Open the reference for the template you need — don't load them all:
 
 | When you're… | Use | Reference |
 | --- | --- | --- |
-| Creating a Spike work item from an investigation | Spike work-item body (HTML, description — no marker) | [spike-work-item.md](references/spike-work-item.md) |
+| Creating the Spike work item stub before investigating | Spike stub body (HTML, description — no marker) | [spike-work-item.md](references/spike-work-item.md) |
+| Posting or amending the spike investigation findings, or responding to spike feedback | Findings comment (HTML, findings marker) + spike feedback response (HTML, spike-conversation marker) | [spike-findings.md](references/spike-findings.md) |
+| Resolving a spike (human applied an outcome tag) | Resolution comments + PBI stub body (HTML) | [spike-resolution.md](references/spike-resolution.md) |
 | Creating the buildable PBI + child Tasks from a refined spike | PBI work-item body + AC format + Task body (HTML, description — no marker) | [pbi-work-item.md](references/pbi-work-item.md) |
 | Checking whether a PBI is ready to plan against, or reporting that it isn't | Definition of Ready checklist, Record Block, Refinement-Needed comment | [definition-of-ready.md](references/definition-of-ready.md) |
 | Posting or revising the implementation plan | Build-plan comment (HTML, plan marker) | [build-plan.md](references/build-plan.md) |

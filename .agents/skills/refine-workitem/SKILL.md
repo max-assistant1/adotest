@@ -1,41 +1,39 @@
 ---
 name: refine-workitem
-description: Turn a reviewed Spike into a buildable PBI with testable acceptance criteria and child Tasks. Runs one structured interrogation round with the human to pin down edge cases, error behavior, scope boundaries, and terms, then creates the buildable unit only when it passes the Definition of Ready. Prequel to build-from-workitem; sequel to create-spike. Trigger keywords - refine work item, refine spike, backlog refinement, groom work item, create PBI, acceptance criteria, definition of ready, make buildable, refine backlog item.
+description: Turn a reviewed Spike or a spike-produced PBI stub into a buildable PBI with testable acceptance criteria and child Tasks. Runs one structured interrogation round with the human to pin down edge cases, error behavior, scope boundaries, and terms, then creates the buildable unit only when it passes the Definition of Ready. Prequel to build-from-workitem; sequel to create-spike. Trigger keywords - refine work item, refine spike, refine stub, backlog refinement, groom work item, create PBI, acceptance criteria, definition of ready, make buildable, refine backlog item.
 ---
 
 # Refine Work Item
 
-Turn a reviewed **Spike** into the **buildable unit** (`Product Backlog Item` /
-`User Story` / `Issue`) with testable acceptance criteria and child Tasks —
-ready for `build-from-workitem`.
+Turn a reviewed **Spike** — or a spike-produced **PBI stub** — into the
+**buildable unit** (`Product Backlog Item` / `User Story` / `Issue`) with
+testable acceptance criteria and child Tasks — ready for
+`build-from-workitem`.
 
 This skill owns the previously unowned hop in the provenance chain:
 
 ```
-Spike (investigation) ──refine-workitem──▶ buildable unit + child Tasks ──build-from-workitem──▶ PR
+Spike ──create-spike resolve──▶ PBI stub ──refine-workitem──▶ buildable unit + child Tasks ──build-from-workitem──▶ PR
 ```
 
-It is an **orchestrator** (the "when"). It delegates every ADO call to the
-`azure-devops` skill and every piece of content to the `workitem-templating`
-skill:
-
-- **`azure-devops`** — fetch the spike, detect the process/types, create the
-  PBI and Tasks, link parent/child + provenance relations, add the state tag,
-  report URLs.
-- **`workitem-templating`** — the **PBI work-item body** (AC format, Task body)
-  and the **Definition of Ready** checklist/record block.
+It is an **orchestrator** (the "when"): every ADO call goes through the
+`azure-devops` skill, every piece of posted content through the
+`workitem-templating` skill (see `AGENTS.md`, "Skills").
 
 ## Configuration
 
-Read `ado.config.yml` at the example root: connection details and the state
-tag names (`tags.*`). The only tag this skill applies is `review_ready`.
+Read `ado.config.yml` at the example root — connection details, state tag
+names, and marker/token values; every tag or marker name in this skill means
+the value configured there (`tags.*` / `markers.*` / `tokens.*`). The only tag
+this skill applies is `review-ready` (`tags.review_ready`).
 
 ## Prerequisites
 
 - The `az` CLI with the `azure-devops` extension, authenticated via `az login`
   (Entra ID). See the `azure-devops` skill's setup section.
-- A Spike work item that a human has reviewed. Running this skill against a
-  spike **is** the human's signal that its findings are accepted — do not
+- A Spike work item that a human has reviewed, or a PBI stub a human created
+  via `create-spike`'s resolve branch. Running this skill against either
+  **is** the human's signal that the findings are accepted — do not
   additionally ask for confirmation of the spike itself.
 
 ## Core principle: this skill interrogates the human
@@ -52,9 +50,9 @@ a PBI that fails a Hard item is never created.
 ## Workflow Overview
 
 ```
-User provides a Spike ID (or, fallback, a plain-language description)
+User provides a Spike or PBI-stub ID (or, fallback, a plain-language description)
   │
-  ├─ Step 1: Fetch the spike; extract behavior decisions already made
+  ├─ Step 1: Fetch the input item; extract behavior decisions already made
   │
   ├─ Step 2: Draft — candidate ACs, non-goals, constraints, Task slices
   │
@@ -73,14 +71,29 @@ User provides a Spike ID (or, fallback, a plain-language description)
   └─ Step 6: Report URLs and next steps
 ```
 
-## Step 1: Fetch the Spike
+## Step 1: Fetch the Input Item
 
 The user provides a work-item ID. Strip any leading `#`, fetch via the
-`azure-devops` `fetch-work-item` op. Confirm it is a spike (type `Spike`, or a
-buildable-unit type tagged `spike`) and not closed/removed — otherwise report
-and stop. Read the description carefully; the **What Would Need to Change**,
+`azure-devops` `fetch-work-item` op, and confirm the item itself is not
+closed/removed — otherwise report and stop. Two accepted inputs:
+
+- **A Spike** (type `Spike`, or a buildable-unit type tagged `spike`). The
+  investigation lives in the spike's **findings comment** (`markers.findings`
+  — fetch the comments, not just the description; the description holds only
+  the problem statement).
+- **A PBI stub** produced by `create-spike`'s resolve branch or a Step 2a
+  split: a buildable unit whose body is story + non-goals only, linked
+  `related` to its originating spike. Follow that provenance link to the
+  spike and read its findings comment — the *spike* being closed is expected
+  (resolve closes it); only the stub itself must be open. The stub's story
+  bounds this refinement's scope, and its non-goals (including sibling stubs'
+  scopes) carry into the PBI unchanged.
+
+In both cases read the findings carefully; the **What Would Need to Change**,
 **Proposed Approach**, **Risks & Open Questions**, and **Test Considerations**
-sections are the raw material for ACs and Task slices.
+sections are the raw material for ACs and Task slices. A stub with no
+`related` spike, or a spike with no findings comment, gets the fallback
+treatment below.
 
 **Fallback — no spike.** The user may give a plain-language description
 directly. Proceed, but say explicitly that skipping the spike loses the
@@ -167,6 +180,11 @@ All via the `azure-devops` skill:
    Assessment). Set the `review-ready` tag at creation. Do **not** apply
    `agent-ready` (human-only — restated deliberately; owner:
    `build-from-workitem`) or `triage-needed`.
+   **Stub input (Step 1):** do not create a new item — fill the stub in place
+   with the completed PBI body (`az boards work-item update --description`,
+   run through the `azure-devops` skill) and add the `review-ready` tag; its
+   title and `related` spike link already exist, so item 4's spike link is a
+   no-op.
 3. **Create each child Task** — `create-work-item --type Task` with the Task
    body, then `link-work-items` (relation `parent`, pointing at the buildable
    unit). Verify the links via `list-child-work-items`, not the add command's
@@ -179,13 +197,11 @@ A trivially small unit may be created **single-slice** (no child Tasks) — then
 the PBI body must say so explicitly (DoR-9).
 
 **Delegating this step.** Items 2–4 (and a Step 2a split's container + stubs)
-are a pure write batch — every title, body, tag, and link is already decided.
-Prefer executing them through the `ado-ops` sub-agent (the `azure-devops`
-skill's *Delegated batch writes* section owns the mechanism): author each body
-as an HTML file, pass a write manifest, and fold the returned IDs into Step 6.
-Item 1 (`detect-process`) stays inline — its output drives this skill's own
-decisions. On a `partial`/`blocked` report, recover the already-created IDs
-from it rather than re-creating (avoid orphan duplicates).
+are a pure write batch — prefer the `ado-ops` sub-agent per the `azure-devops`
+skill's *Delegated batch writes* section (mechanism, thresholds, and
+partial-failure recovery live there). Item 1 (`detect-process`) stays inline —
+its output drives this skill's own decisions. Fold the returned IDs into
+Step 6.
 
 The child Tasks are the **contract slicing** — by AC, from the spike's snapshot
 of the code — and are **provisional until plan approval**. That contract (who

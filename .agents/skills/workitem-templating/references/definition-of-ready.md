@@ -64,7 +64,9 @@ posting a work-item comment containing the **`tokens.dor_waiver`** value. The
 gate then proceeds, but must record in the plan's Reviewed Risks section:
 `DoR waived by human comment — failing items: <IDs>`. Like `agent-ready`, the
 waiver is **human-only**: an agent must never post it, request it, or suggest
-it. (Restated deliberately; owner: `build-from-workitem`.)
+it. (This section owns the waiver's semantics; `build-from-workitem`'s Step A0
+enforces it, and the human-only rule class is defined in that skill's
+"Critical" section.)
 
 ## Record Block (HTML — appended to the PBI description at authoring time)
 

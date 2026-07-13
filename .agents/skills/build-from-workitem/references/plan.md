@@ -54,8 +54,8 @@ Instruct the reviewer to:
     Task changes for it: post the **Refinement-Needed comment** (as in A0,
     citing DoR-13) and **stop** — the re-split belongs to `refine-workitem`.
     Reconciliation edits slices; it never restructures the backlog.
-3. Determine the **work-item type** for the branch/commit prefix — one of:
-   `feat`, `fix`, `refactor`, `chore`, `perf`, `docs`.
+3. Determine the **work-item type** for the branch/commit prefix — one of
+   the config `commit_types` values.
 4. Propose the minimal set of changes that satisfies the requirements.
 5. Sequence the work so each step is independently testable, and name the
    files each step touches — they fill the plan template's per-step `files:`
@@ -67,7 +67,8 @@ Instruct the reviewer to:
    see A1a):
    - **Low**: Isolated change, < 3 files, clear path forward.
    - **Medium**: Multiple files/components, some design decisions, well-scoped.
-   - **High**: Cross-cutting, architectural decisions, significant unknowns.
+   - **High**: Cross-cutting changes, architectural decisions needed,
+     significant unknowns.
 8. Call out risks, unknowns, and decisions that need stakeholder input.
 9. Assess **documentation impact** — if the change touches any path in
    `docs_impact_paths` (from `ado.config.yml`), the plan must include a docs
