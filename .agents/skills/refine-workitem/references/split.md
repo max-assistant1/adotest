@@ -1,10 +1,10 @@
 # Refine Work Item — Step 2a: the Split Procedure
 
-Opened from [SKILL.md](../SKILL.md) Step 2a when a split heuristic fires on an
-input unit (the heuristics live there; the size caps live in DoR-13). This
-file owns what to do **on split** — turning one oversized unit into related
-sibling PBIs. It applies to any input unit: a spike-produced stub or a
-no-spike unit (including the plain-language fallback's draft).
+> Opened from [SKILL.md](../SKILL.md) Step 2a when a split heuristic fires on
+> an input unit (the heuristics live there; the size caps live in DoR-13).
+> This file **owns** what to do on split — turning one oversized unit into
+> related sibling PBIs. It applies to any input unit: a spike-produced stub or
+> a no-spike unit (including the plain-language fallback's draft).
 
 ## On split
 

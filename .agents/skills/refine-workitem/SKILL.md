@@ -19,7 +19,10 @@ round. It is an **orchestrator** (the "when"): every ADO call goes through
 Read `ado.config.yml` at the example root — every tag, marker, or token name
 in this skill means the value configured there (`tags.*` / `markers.*` /
 `tokens.*`). The only tag this skill applies is `review-ready`
-(`tags.review_ready`).
+(`tags.review_ready`). Any code spot-check (Design Principle 4 — also the
+Step 2b critique's allowance) reads the **code repo**, a separate directory
+whose local path is `code_repo` in `ado.config.local.yml` (machine-local,
+gitignored); all `az` still runs from the example dir.
 
 ## Prerequisites
 
@@ -44,7 +47,8 @@ a PBI that fails a Hard item is never created.
 
 ```
 User provides related stub/PBI ID(s) (or, fallback, a plain-language description)
-  ├─ 1: Fetch the unit(s); relatedness gate; route back raw Spikes
+  ├─ 1: Fetch the unit(s); relatedness gate; route back raw Spikes;
+  │      already-refined guard (re-refine only on an explicit signal)
   ├─ 2: Draft per unit — candidate ACs, non-goals, constraints, Task slices
   ├─ 2a: Right-size check per unit — split an oversized unit
   ├─ 2b: Adversarial draft critique per no-spike unit (spike provenance → skip)
@@ -62,9 +66,11 @@ User provides related stub/PBI ID(s) (or, fallback, a plain-language description
 
 ## Step 1: Fetch the Input Unit(s)
 
-Strip any leading `#` from the provided ID(s), fetch each via the
-`azure-devops` `fetch-work-item` op, and confirm it is not closed/removed —
-otherwise report and stop. Two accepted inputs:
+Strip any leading `#` from the provided ID(s); fetch each via the
+`azure-devops` `fetch-work-item` op (tags included), plus its comments
+(`fetch-comments`) and children (`list-child-work-items`) for the
+already-refined guard below; confirm it is not closed/removed — otherwise
+report and stop. Two accepted inputs:
 
 - **A PBI stub** (from `create-spike`'s resolve branch or a Step 2a split):
   story + non-goals only, linked `related` to its originating item. Follow
@@ -80,6 +86,32 @@ otherwise report and stop. Two accepted inputs:
 **Route-back guard.** A fetched Spike is routed back — report and stop for
 that item: resolve it via `create-spike` first (a human applies `spike-pbi`;
 resolve creates the stubs; a spike closed unresolved is reopened first).
+
+**Already-refined guard.** A unit that carries the `review-ready` or
+`agent-ready` tag, a Definition-of-Ready **Record Block** in its body, or
+existing child Tasks has been refined before (or hand-decomposed — same
+risk). Never silently refine it again — report why and stop for that item —
+unless an explicit re-refinement signal is present, either of:
+
+- **Routed back by the build gate:** a comment on the unit contains
+  `tokens.refinement_needed` (posted by `build-from-workitem`'s DoR gate;
+  detection per `workitem-templating` "Detecting markers"). Proceed, seeding
+  the Step 2 blank audit with the newest such comment's failing DoR IDs and
+  quoted gaps. If the current body already closes every cited gap and the
+  audit surfaces no new blanks, the comment is stale — report that and stop
+  rather than run an empty round. The seeding applies to **any** input unit
+  carrying the comment — including a never-refined human PBI the guard did
+  not stop.
+- **The human explicitly asks** to re-refine this unit.
+
+Two tag states block re-refinement even then: `in-progress` / `pr-opened`
+(the unit is in `build-from-workitem`'s hands) → report and stop; and
+`agent-ready` — a human approved building the *current* body, so re-refining
+would invalidate that approval → stop and ask the human to remove the tag
+first (`agent-ready` is human-only; never remove it yourself — restated
+deliberately; owner: `build-from-workitem`). On a re-refinement, Step 5
+fills the body in place as usual and **reconciles** existing child Tasks
+instead of duplicating them ([references/create.md](references/create.md)).
 
 **Relatedness gate (multi-unit).** All units in one session must share the
 same originating spike (via `related` links) *or* the same parent Feature —
@@ -102,7 +134,8 @@ not handled); **constraints** (compatibility/perf/security); and **Task
 slices** (independently implementable and testable, each covering ≥ 1 AC —
 slice invariant in `pbi-work-item.md`). Then audit the draft against the
 **DoR** and mark every blank: an invented `[edge]`/`[error]` AC, a term with
-two readings, an open scope boundary. Those blanks — not open-ended questions
+two readings, an open scope boundary — plus, on a route-back, each DoR gap
+cited in the Refinement-Needed comment (Step 1 guard). Those blanks — not open-ended questions
 — are what Step 3 asks about.
 
 ## Step 2a: Right-Size Check (split an oversized unit)

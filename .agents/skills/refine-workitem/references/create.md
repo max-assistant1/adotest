@@ -10,8 +10,10 @@ Steps 4–5 run **per unit, immediately after that unit's interrogation round**
 — never batched at the end of a multi-unit session. That timing is the
 session's resume mechanism: if the session dies after unit 1 of 3, unit 1 is
 complete and `review-ready`, the remaining units are still stubs safely
-blocked by the DoR gate, and a re-run against the remaining IDs starts clean.
-Refinement stays stateless — no tags or markers track session progress.
+blocked by the DoR gate, and a re-run against the remaining IDs starts clean
+(re-passing an already-completed ID is caught by SKILL.md Step 1's
+already-refined guard). Refinement stays stateless — no tags or markers track
+session progress.
 
 ## The op sequence
 
@@ -38,7 +40,12 @@ Refinement stays stateless — no tags or markers track session progress.
 3. **Create each child Task** — `create-work-item --type Task` with the Task
    body, then `link-work-items` (relation `parent`, pointing at the buildable
    unit). Verify the links via `list-child-work-items`, not the add command's
-   return value (known gotcha).
+   return value (known gotcha). **On a re-refinement** (authorized by
+   SKILL.md Step 1's already-refined guard): reconcile with the unit's
+   existing children instead of creating blind — update a Task whose slice
+   persists (`update-work-item`), create only genuinely new slices, and list
+   any existing Task the new slicing no longer covers for the human to close
+   (never close or delete work items yourself).
 4. **Provenance links** — `link-work-items` (relation `related`) from the
    buildable unit to the originating spike, and parent it under the Feature if
    one exists (including a container created by a Step 2a split). For a
@@ -56,7 +63,9 @@ batch — prefer the `ado-ops` sub-agent per the `azure-devops` skill's
 recovery live there). Item 1 stays inline — its output drives this skill's own
 decisions. Item 2's fill variant is an update to an existing item plus an
 `add-tag`, neither of which the ado-ops manifest expresses — run it inline and
-delegate only items 3–4. Fold the returned IDs into Step 6.
+delegate only items 3–4. Likewise on a re-refinement: the reconcile's Task
+updates run inline; delegate only the creates. Fold the returned IDs into
+Step 6.
 
 ## The slicing contract
 
