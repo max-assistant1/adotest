@@ -11,12 +11,10 @@
 
 ### A1. Create the stub
 
-1. Confirm the **Spike** type exists (`azure-devops` `detect-process` /
-   `list-work-item-types`). Absent → stop and report.
-2. Render the **Spike stub body** from `workitem-templating`
+1. Render the **Spike stub body** from `workitem-templating`
    ([spike-work-item.md](../../workitem-templating/references/spike-work-item.md))
    with the gathered problem statement and constraints.
-3. Create the item via the `azure-devops` `create-work-item` op with
+2. Create the item via the `azure-devops` `create-work-item` op with
    `--type Spike`, the stub body as the HTML description, and the
    `investigating` tag set at creation. The title's `<type>:` prefix is a best
    guess at this point (`<type>` ∈ config `commit_types`) — A3 corrects it if

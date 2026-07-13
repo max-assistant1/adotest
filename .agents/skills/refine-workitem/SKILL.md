@@ -10,12 +10,6 @@ Turn a reviewed **Spike** — or a spike-produced **PBI stub** — into the
 testable acceptance criteria and child Tasks — ready for
 `build-from-workitem`.
 
-This skill owns the previously unowned hop in the provenance chain:
-
-```
-Spike ──create-spike resolve──▶ PBI stub ──refine-workitem──▶ buildable unit + child Tasks ──build-from-workitem──▶ PR
-```
-
 It is an **orchestrator** (the "when"): every ADO call goes through the
 `azure-devops` skill, every piece of posted content through the
 `workitem-templating` skill (see `AGENTS.md`, "Skills").
@@ -77,8 +71,7 @@ The user provides a work-item ID. Strip any leading `#`, fetch via the
 `azure-devops` `fetch-work-item` op, and confirm the item itself is not
 closed/removed — otherwise report and stop. Two accepted inputs:
 
-- **A Spike** (type `Spike`, or a buildable-unit type tagged `spike`). The
-  investigation lives in the spike's **findings comment** (`markers.findings`
+- **A Spike** The investigation lives in the spike's **findings comment** (`markers.findings`
   — fetch the comments, not just the description; the description holds only
   the problem statement).
 - **A PBI stub** produced by `create-spike`'s resolve branch or a Step 2a

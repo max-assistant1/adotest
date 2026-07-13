@@ -5,7 +5,7 @@ description: Investigate a plain-language problem description by deeply explorin
 
 # Create Spike
 
-Investigate a problem or a new , map it to the codebase, and drive the resulting **Spike**
+Investigate a problem or a new feature request, map it to the codebase, and drive the resulting **Spike**
 work item through its lifecycle: investigation → findings → human review loop →
 human-decided outcome.
 
@@ -106,8 +106,8 @@ Invoked with a spike ID → fetch work item + comments, read tags
   investigate ("make things faster" — which component?); if the area is
   identifiable, start investigating.
 - **A spike ID** (e.g. `#42` or `42`) → strip any leading `#`, fetch via the
-  `azure-devops` `fetch-work-item` op, and confirm it is a **Spike** (or a
-  buildable-unit type tagged `spike`). If it is in a closed/removed state,
+  `azure-devops` `fetch-work-item` op, and confirm it is a **Spike**.
+  If it is in a closed/removed state,
   report and stop.
 
 ## Step 2: Fetch and Classify Comments (ID mode)

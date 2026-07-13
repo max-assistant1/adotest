@@ -9,24 +9,22 @@ This skill owns **all content** the ADO build workflow posts — the full list
 is the Template Routing table below. It contains **no tracker calls** — the
 `azure-devops` skill posts whatever this skill produces.
 
-The orchestrator (`build-from-workitem`) decides *when* to use each template;
+The orchestrator skills decide *when* to use each template;
 this skill decides *what the content looks like*. The full template bodies live
 in `references/` — this file holds the rules that apply to all of them plus a
 map of which reference to open when.
 
 ## Format: HTML vs Markdown
 
-Azure DevOps work-item discussion comments store and render **HTML** — Markdown
-is escaped and shown literally. So every template that becomes a **work-item
-comment** (build-plan, feedback, completion) is authored in HTML. Templates that
-become an Azure Repos **PR** (title, body) or a **PR comment** (E2E attestation)
+Azure DevOps work items store and render **HTML** — Markdown is escaped and
+shown literally. So every template that becomes a **work-item comment or
+description** is authored in HTML. Templates that land on an Azure Repos **PR**
 stay Markdown, because PRs render Markdown.
 
 | Destination | Format |
 | --- | --- |
-| Work-item comment (build-plan, feedback, completion) | HTML |
-| PR title / body | Markdown |
-| PR comment (E2E attestation) | Markdown |
+| Work-item comments and descriptions (all of them) | HTML |
+| PR title/body and PR comments | Markdown |
 
 ## Comment Markers
 

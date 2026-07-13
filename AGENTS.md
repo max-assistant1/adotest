@@ -95,7 +95,8 @@ same rule class as `agent-ready`). Token and marker values live in
 
 - **No `Closes #N`.** PRs link via `az repos pr create --work-items <id>` and
   `AB#<id>` mentions; closure follows the board's PR-completion policy.
-- **Tag writes are read-modify-write**, not atomic add/remove.
+- **Tag *adds* are a union; tag *removes* need the REST `op: replace` path** —
+  see the `azure-devops` skill.
 - **Comment editing** (the in-place build-plan comment) uses the preview
   Comments REST API via `az devops invoke`.
 - **Auth is Microsoft Entra ID** via `az login` — no PAT.

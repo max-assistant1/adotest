@@ -22,9 +22,8 @@
    **link provenance** (`link-work-items`, relation `related`, stub → spike).
    Verify links via `list-child-work-items`, not the add command's return
    value (known gotcha).
-   Stubs deliberately fail the Definition of Ready — the stub contract
-   (no ACs, no child Tasks, no `review-ready`) is owned by
-   `spike-resolution.md`.
+   Stubs follow the stub contract owned by `spike-resolution.md` (they
+   deliberately fail the Definition of Ready).
 4. **Post the PBI resolution comment** on the spike (lists the created stub
    IDs), via `add-comment`.
 5. **Close the spike**: `azure-devops` `set-state` with the Spike type's

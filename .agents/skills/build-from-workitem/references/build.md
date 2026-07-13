@@ -289,7 +289,7 @@ Re-read fresh tags first and **preserve the human-applied `agent-ready`**.
 #### Report
 
 Report the PR web URL and the work-item URL (via the `azure-devops` skill's
-`report-urls` op) so the user can monitor the PR's pipeline.
+`report-urls` op).
 
 ---
 

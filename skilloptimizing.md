@@ -39,14 +39,14 @@ Current state:
 - `build-from-workitem/SKILL.md` Step 1 "a Spike is never a build target"
   guard checks the *type* only — a `spike`-tagged PBI would slip through.
 
-**Option A — no fallback (recommended, smaller diff):**
+**Option A — no fallback (recommended, smaller diff):** (JT - DONE)
 
-- [ ] `work-item-operations.md`: delete the fallback sentence in
+- [x] `work-item-operations.md`: delete the fallback sentence in
       `detect-process`; keep "no stock process ships a Spike type; a project
       may add one as a custom type — trust `list-work-item-types`".
-- [ ] `create-spike/SKILL.md` ~L110: drop "(or a buildable-unit type tagged
+- [x] `create-spike/SKILL.md` ~L110: drop "(or a buildable-unit type tagged
       `spike`)".
-- [ ] `refine-workitem/SKILL.md` ~L80: drop "or a buildable-unit type tagged
+- [x] `refine-workitem/SKILL.md` ~L80: drop "or a buildable-unit type tagged
       `spike`".
 
 **Option B — keep the fallback, make it real:**
@@ -63,7 +63,7 @@ Current state:
 returns a consistent set — either zero fallback mentions (A) or fallback
 mentions all backed by `tags.spike` + a tag-aware build guard (B).
 
-### 1.2 Fix the DoR checklist cap
+### 1.2 Fix the DoR checklist cap (JT - DONE)
 
 - **Files:** `workitem-templating/references/definition-of-ready.md` (~L111)
 - **Change:** "Keep it lean — ≤ 12 items" contradicts the 13-item checklist
@@ -71,7 +71,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
   Recommended: bump the cap — the items are all pulling weight.
 - **Done when:** the stated cap ≥ the actual row count of the checklist table.
 
-### 1.3 Repair the garbled opening sentence in create-spike
+### 1.3 Repair the garbled opening sentence in create-spike (JT - DONE)
 
 - **Files:** `create-spike/SKILL.md` (~L8)
 - **Change:** "Investigate a problem or a new **,** map it to the codebase" —
@@ -79,7 +79,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
   map it to the codebase, …".
 - **Done when:** the sentence parses.
 
-### 1.4 Correct AGENTS.md's tag-semantics line
+### 1.4 Correct AGENTS.md's tag-semantics line (JT - DONE, verified)
 
 - **Files:** `AGENTS.md` (~L98, "Key ADO ≠ GitHub Differences")
 - **Change:** "Tag writes are read-modify-write, not atomic add/remove" is
@@ -90,7 +90,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
   (This step shrinks further in 2.3 — fine to do both at once.)
 - **Done when:** AGENTS.md no longer implies removal works via `--fields`.
 
-### 1.5 Fix the stale "Git-transport PAT above" pointer
+### 1.5 Fix the stale "Git-transport PAT above" pointer (Claude - DONE; recipe dedup deferred to 2.2)
 
 - **Files:** `azure-devops/references/work-item-operations.md` (~L266)
 - **Change:** "mint it exactly like the Git-transport PAT **above**" — the
@@ -99,7 +99,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
   scope". (Full dedup of the recipe itself is Step 2.2 — do together.)
 - **Done when:** no intra-file "above" refers to content in another file.
 
-### 1.6 Update workitem-templating's stale consumer + format table
+### 1.6 Update workitem-templating's stale consumer + format table (Claude - DONE)
 
 - **Files:** `workitem-templating/SKILL.md` (~L12, ~L26-29)
 - **Change:**
@@ -111,7 +111,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 - **Done when:** no template list in SKILL.md needs updating when a template
   is added.
 
-### 1.7 Settle stub-contract ownership (currently circular)
+### 1.7 Settle stub-contract ownership (Claude - DONE)
 
 - **Files:** `create-spike/references/resolve.md` (~L25-27),
   `workitem-templating/references/spike-resolution.md` (~L12-14),
@@ -127,24 +127,26 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 
 ### 1.8 Sweep of minor stale wording (one commit)
 
-- [ ] `build-from-workitem/references/build.md` Step 14: drop "so the user
+- [x] `build-from-workitem/references/build.md` Step 14: drop "so the user
       can monitor the PR's pipeline" (vestige of OpenShell's Actions-watching
       step) — end at "Report the PR web URL and the work-item URL".
-- [ ] `workitem-templating/references/e2e-attestation.md` L6: "(see
+- [x] `workitem-templating/references/e2e-attestation.md` L6: "(see
       `build-from-workitem` Step 10)" → "(ran in Step 10, posted in Step 14)".
-- [ ] `workitem-templating/references/definition-of-ready.md` ~L68-69: the
+- [x] `workitem-templating/references/definition-of-ready.md` ~L68-69: the
       waiver's "human-only rule class is defined in that skill's 'Critical'
       section" — build-from-workitem's Critical covers `agent-ready` only.
       Repoint to the `ado.config.yml` tokens comment (which defines the class).
-- [ ] Same file, Record Block (~L75-78): "Hard items DoR-1…9 pass" → "all
-      Hard items pass" (won't drift if the Hard set changes).
+- [x] Same file, Record Block (~L75-78): "Hard items DoR-1…9 pass" → "all
+      Hard items pass" (won't drift if the Hard set changes). Also fixed the
+      garbled Soft-items list (duplicated DoR-10, listed Hard DoR-9) → generic
+      "one entry per Soft row".
 - **Done when:** all four edits applied.
 
 ---
 
 ## Phase 2 — Drift-prone duplication (collapse to one owner + pointers)
 
-### 2.1 Remove refine-workitem's private pipeline-chain diagram
+### 2.1 Remove refine-workitem's private pipeline-chain diagram (JT - DONE)
 
 - **Files:** `refine-workitem/SKILL.md` (~L13-17)
 - **Change:** AGENTS.md "Workflow Chain" declares itself single owner and

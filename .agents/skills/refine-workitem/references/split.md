@@ -15,13 +15,12 @@ do **on split**.
    (provenance: spike ──produces──▶ Feature).
 3. **Fully refine the first partition now** — Steps 3–6 run as normal for it,
    with the PBI parented under the container.
-4. **Create each remaining partition as a stub PBI** under the container:
-   story + non-goals only, a note in the body that it awaits its own
-   `refine-workitem` run, **no `review-ready` tag**, no child Tasks, no DoR
-   Record Block. Stubs deliberately fail the DoR, so `build-from-workitem`'s
-   gate blocks them until each is refined. (Alternative, if the human
-   prefers: skip the stubs and record the partitions as a follow-up list on
-   the container.)
+4. **Create each remaining partition as a stub PBI** under the container,
+   following the stub contract owned by `workitem-templating`
+   ([spike-resolution.md](../../workitem-templating/references/spike-resolution.md)),
+   with a note in the body that it awaits its own `refine-workitem` run.
+   (Alternative, if the human prefers: skip the stubs and record the
+   partitions as a follow-up list on the container.)
 
 `build-from-workitem` stays **one PBI at a time** — a split never produces a
 multi-PBI build; each sibling goes through its own refine → plan → build

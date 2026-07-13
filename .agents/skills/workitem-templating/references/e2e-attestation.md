@@ -3,7 +3,8 @@
 Format: **Markdown** (posted on the **PR**). See SKILL.md for the
 HTML-vs-Markdown rule.
 
-Posted on the PR only if the E2E phase ran (see `build-from-workitem` Step 10).
+Posted on the PR only if the E2E phase ran (it runs in `build-from-workitem`
+Step 10 and is posted in Step 14).
 Serves as the verification record when E2E does not run in CI.
 
 ```markdown

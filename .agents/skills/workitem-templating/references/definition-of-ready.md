@@ -65,17 +65,16 @@ gate then proceeds, but must record in the plan's Reviewed Risks section:
 `DoR waived by human comment — failing items: <IDs>`. Like `agent-ready`, the
 waiver is **human-only**: an agent must never post it, request it, or suggest
 it. (This section owns the waiver's semantics; `build-from-workitem`'s Step A0
-enforces it, and the human-only rule class is defined in that skill's
-"Critical" section.)
+enforces it, and the human-only rule class is defined in the `ado.config.yml`
+tokens comment.)
 
 ## Record Block (HTML — appended to the PBI description at authoring time)
 
 ```html
 <h2>Definition of Ready</h2>
 <p>Checked by <code>refine-workitem</code> on <i>&lt;YYYY-MM-DD&gt;</i>:
-Hard items DoR-1…9 <b>pass</b>.
-Soft items: DoR-10 &lt;pass|fail — note&gt;, DoR-9 &lt;pass|fail — note&gt;,
-DoR-10 &lt;pass|fail — note&gt;, DoR-11 &lt;pass|fail — note&gt;.</p>
+all Hard items <b>pass</b>.
+Soft items: &lt;one <code>DoR-n pass|fail — note</code> entry per Soft row&gt;.</p>
 ```
 
 (On any Hard failure at authoring time there is nothing to record — the PBI must
@@ -108,7 +107,6 @@ plan's Reviewed Risks.</p>
   edge behavior — precisely where an agent silently invents a behavior the human
   never decided. Requiring one `[edge]` and one `[error]` AC turns refinement
   into a fill-these-blanks exercise.
-- **Keep it lean — ≤ 12 items (this line owns the cap).** Long checklists get
+- **Keep it lean — ≤ 10 - 15 items (this line owns the cap).** Long checklists get
   rubber-stamped; short ones get enforced. Add a new item only when a real
-  escaped defect or pipeline finding proves a class of gap (that is
-  `pipeline-retro`'s job, and it enforces this cap).
+  escaped defect or pipeline finding proves a class of gap.

@@ -9,12 +9,12 @@ the HTML-vs-Markdown rule and marker formats.
 
 ## PBI Stub Body (outcome: PBI)
 
-One stub per buildable unit the findings support. A stub follows the same
-contract as `refine-workitem`'s split-sibling stubs
-([split.md](../../refine-workitem/references/split.md)): story + non-goals
-only, **no `review-ready` tag**, no child Tasks, no acceptance criteria, no
-DoR Record Block. Stubs deliberately fail the Definition of Ready, so
-`build-from-workitem`'s gate blocks them until each is refined.
+One stub per buildable unit the findings support. This section **owns the stub
+contract** — it applies to spike-resolution stubs and to `refine-workitem`'s
+split-sibling stubs alike: story + non-goals only, **no acceptance criteria, no
+child Tasks, no `review-ready` tag, no DoR Record Block**. Stubs deliberately
+fail the Definition of Ready, so `build-from-workitem`'s gate blocks them until
+each is refined via its own `refine-workitem` run.
 
 The title follows conventional commit format: `<type>: <concise description>`,
 `<type>` ∈ config `commit_types` — taken from the findings comment's Scope

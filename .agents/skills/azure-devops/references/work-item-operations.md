@@ -35,7 +35,7 @@ Read these fields from `.fields`:
 | `System.Description` | Body (HTML) |
 | `System.State` | Lifecycle state (New/Active/…); **not** used to drive the agent |
 | `System.Tags` | `; `-separated tag string — the state machine driver |
-| `System.WorkItemType` | User Story / Bug / Issue / Task / PBI — treat as opaque |
+| `System.WorkItemType` | User Story / Bug / Issue / Task / PBI / Spike |
 | `System.AssignedTo` | Assignee |
 
 If the work item is in a closed/removed state, report that and let the
@@ -74,10 +74,9 @@ Hierarchy / type mapping per process (container → buildable unit → leaf):
 
 No stock process (Basic / Agile / Scrum) ships a **`Spike`** type. A project
 **may add one as a custom type**, though — always trust `list-work-item-types`,
-not the stock table. If `Spike` is present, the `create-spike` skill creates
-work items of that type directly; if it is absent, model a spike as the buildable
-unit (PBI / User Story / Issue) **tagged `spike`** instead. Same `7.1-preview`
-api-version caveat as `fetch-comments`.
+not the stock table.
+
+Same `7.1-preview` api-version caveat as `fetch-comments`.
 
 ### op: list-work-item-type-states
 
@@ -263,7 +262,7 @@ token is rejected for this write. What does NOT work — don't waste time on the
 `az rest` (302 → sign-in), a raw `az account get-access-token` Bearer (302), and
 the git `vso.code_write` PAT (401, wrong scope). What **works** is a
 `vso.work_write` PAT via Basic auth — mint it exactly like the Git-transport PAT
-above, changing only the scope:
+in `setup.md`, changing only the scope:
 
 ```bash
 TOKEN=$(az account get-access-token \

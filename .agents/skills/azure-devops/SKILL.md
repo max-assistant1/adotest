@@ -40,22 +40,6 @@ so keep them in mind before opening any reference file.
   (e.g. the `markers.plan` value from config), not a Markdown prefix. The
   format rule is owned by `workitem-templating`, "Format: HTML vs Markdown".
 
-## ADO ≠ GitHub — behaviors to keep in mind
-
-1. **No `Closes #N`.** Link via `--work-items`; closure is governed by the
-   board's PR-completion policy, not the PR description.
-2. **Tag *adds* are a union; tag *removes* need REST `op: replace`.**
-   `--fields "System.Tags=…"` can only add (union), never remove — removal uses a
-   `vso.work_write` PAT + JSON-Patch `replace` (see `remove-tag`). Always re-read
-   fresh before rebuilding, so a concurrent human edit (e.g. `agent-ready`) is not
-   clobbered.
-3. **Comment editing uses a preview REST endpoint** (`az devops invoke`), not a
-   first-class `az boards` command.
-4. **Comments are fetched separately** from the work item, via the Comments API.
-5. **Work-item types & states are process-specific** (Basic/Agile/Scrum). Detect
-   them (`detect-process`, `list-work-item-type-states`); never hardcode.
-6. **PR `.url` is the API URL, not the web URL.** Construct the web URL from config.
-
 ## Routing — which reference to open
 
 Each reference file restates the global gotcha(s) it depends on, so it is safe
