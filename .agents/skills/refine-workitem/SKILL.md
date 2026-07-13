@@ -206,8 +206,8 @@ Step 6.
 The child Tasks are the **contract slicing** — by AC, from the spike's snapshot
 of the code — and are **provisional until plan approval**. That contract (who
 may adjust them, when, and how) is owned by `build-from-workitem`'s
-*Provenance* section; do not treat a later Task adjustment as a refinement
-failure.
+*Child-Task Contract* section; do not treat a later Task adjustment as a
+refinement failure.
 
 ## Step 6: Report
 

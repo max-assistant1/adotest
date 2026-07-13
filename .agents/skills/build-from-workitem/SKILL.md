@@ -47,33 +47,12 @@ also uses the `verify.precommit` / `verify.e2e` commands and
   `az` fails from the code repo — run every `az` command from the example dir,
   per the "all `az` runs from the example dir" rule above.
 
-## Provenance: spike → stub → buildable unit → tasks
+## The Child-Task Contract
 
-The buildable work item this skill targets usually sits in a chain:
-
-```
-Spike (investigation) ──spike-pbi──▶ PBI stub ──refine-workitem──▶ buildable unit  ← the build target
-                                                                     ├─ Task 1
-                                                                     ├─ Task 2
-                                                                     └─ Task 3
-```
-
-(On a `refine-workitem` split, a container Feature/Epic additionally parents
-the buildable unit and its sibling stubs.)
-
-The **buildable unit** is the Scrum *Product Backlog Item*, Agile *User Story*,
-or Basic *Issue* (use the `azure-devops` `detect-process` op — never hardcode the
-type). It is decomposed into child **Tasks**, each an independently implementable
-slice. This skill plans against the buildable unit and implements its Tasks one
-at a time (see Branch A and Branch C). A Spike is never the build target — the
-buildable unit refined from its stubs is.
-
-The Spike → buildable-unit hop is split: `create-spike`'s resolve branch turns
-accepted findings into **PBI stubs**, and the **`refine-workitem`** skill makes
-a stub buildable — it writes the acceptance criteria (`AC-n`), child-Task
-slices, and the Definition of Ready record that this skill's **Step A0 gate**
-re-checks before planning. Hand-written PBIs that skipped refinement still hit
-the same gate.
+This skill's build target is the **buildable unit** — definition and the
+spike → stub → buildable-unit chain it sits in are owned by `AGENTS.md`,
+"Workflow Chain". This skill plans against the buildable unit and implements
+its child Tasks one at a time (see Branch A and Branch C).
 
 The child Tasks are **provisional until plan approval** (this section owns
 that contract — other skills link here rather than restating it): refinement
@@ -163,6 +142,12 @@ implements them one at a time and the plan maps onto them. (A buildable unit wit
 no child Tasks is still valid — treat the whole plan as a single implicit Task.)
 
 If the work item is in a closed/removed state, report that and stop.
+
+If it is a **Spike**, stop and report that a Spike is never a build target: it
+is resolved into PBI stubs via `create-spike` and made buildable via
+`refine-workitem` (see `AGENTS.md`, "Workflow Chain"). Do not proceed to the
+DoR gate — posting a Refinement-Needed comment on a Spike would prescribe the
+wrong next step.
 
 If it carries the `triage-needed` tag, report that it has not been triaged yet
 and stop. (Triage is out of scope for this build workflow.)

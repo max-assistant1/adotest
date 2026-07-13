@@ -27,6 +27,21 @@ This section is the **single owner** of the pipeline chain. Skills link here
 ("`AGENTS.md`, Workflow Chain") instead of describing their neighbors'
 internals — keep next-step prose in the skills to one sentence.
 
+```
+Spike (investigation) ──spike-pbi──▶ PBI stub ──refine-workitem──▶ buildable unit ──build-from-workitem──▶ PR
+                                                                     ├─ Task 1
+                                                                     ├─ Task 2
+                                                                     └─ Task 3
+```
+
+The **buildable unit** is the process model's Scrum *Product Backlog Item*,
+Agile *User Story*, or Basic *Issue* (discover it via the `azure-devops`
+`detect-process` op — never hardcode the type), decomposed into child
+**Tasks**, each an independently implementable slice. A Spike is never a build
+target — the buildable unit refined from its stubs is. (On a `refine-workitem`
+split, a container Feature/Epic additionally parents the buildable unit and
+its sibling stubs.)
+
 - **Spike path:** `create-spike` is stateful: creates a **Spike** stub →
   investigates → posts the findings comment → iterates on human comments. A
   human resolves it via the human-only outcome tags: `spike-pbi` creates
