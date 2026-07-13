@@ -97,10 +97,8 @@ spike outcome tag (<code>spike-pbi</code> or <code>spike-drop</code> — values
 from config <code>tags.*</code>); agents never apply them.</i></p>
 ```
 
-**On amendment (Branch B):** edit the sections the new findings change, keep
-the rest intact, and update **Recommended Outcome** if the recommendation
-moved. Do not regenerate the whole comment from scratch — human reviewers diff
-revisions.
+**Amendment procedure:** owned by `create-spike`
+[feedback.md](../../create-spike/references/feedback.md) B3.
 
 ## Spike Feedback Response Comment
 

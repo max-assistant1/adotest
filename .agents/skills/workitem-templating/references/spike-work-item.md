@@ -15,9 +15,8 @@ discussion comment.
 
 The title (set separately, not part of this body) follows conventional commit
 format: `<type>: <concise description>`, `<type>` ∈ config `commit_types`. At
-stub time the type is the orchestrator's best guess from the problem statement;
-the investigation confirms it, and `create-spike` updates the title if the
-confirmed type differs.
+stub time the type is the orchestrator's best guess from the problem statement
+(confirmation and title update: `create-spike` investigate.md A3.2).
 
 ```html
 <h2>Problem Statement</h2>

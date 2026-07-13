@@ -7,9 +7,9 @@ consumers:
 - **Authoring-time** — `refine-workitem` self-checks *before creating* the PBI
   and records the result in the PBI body (see Record Block below). It must not
   create a PBI that fails a Hard item — it keeps refining with the human instead.
-- **Gate-time** — `build-from-workitem` Branch A, **Step A0**: re-check the PBI
-  before generating any plan. On a Hard failure, post the Refinement-Needed
-  comment (below) and stop. Never plan against a PBI that fails a Hard item.
+- **Gate-time** — `build-from-workitem` Branch A, **Step A0**: re-checks the
+  PBI before generating any plan (gate procedure owned by `build-from-workitem`
+  plan.md A0). Never plan against a PBI that fails a Hard item.
 
 **Verifiability rule.** Every item must be checkable from the PBI body (plus its
 linked child Tasks) alone. If checking an item requires asking the human, the
@@ -38,35 +38,14 @@ checklist enforceable by an agent rather than aspirational.
 failures never block — the gate carries them into the plan's *Reviewed Risks*
 section instead.
 
-## Gate behavior (build-from-workitem Step A0)
-
-1. Evaluate every item against the current PBI description + child Tasks.
-2. **All Hard items pass** → proceed to plan generation. Note any Soft failures
-   for the plan's Reviewed Risks section.
-3. **Any Hard item fails** → post the Refinement-Needed comment (below) listing
-   each failing ID with the *specific* gap (quote the missing/vague text, don't
-   just cite the rule), then **stop**. Do not add or change any tag.
-4. **Idempotency on re-runs:** before posting, check whether the newest agent
-   comment is already a refinement-needed comment (contains the
-   `tokens.refinement_needed` value from config) citing the **same failing DoR
-   IDs as this evaluation**.
-   If so, report to the user without posting a duplicate. Do **not** condition
-   on `System.ChangedDate`: posting the gate comment itself revs the work item
-   (`ChangedDate` equals the comment's `createdDate` exactly), and tag/state
-   edits also rev it without touching the description — a date check posts a
-   duplicate on every re-run. The gate re-evaluates the DoR from the *current*
-   description anyway, so same-failing-IDs is the sufficient test.
-
-### Waiver (human-only)
+## Waiver token (human-only)
 
 A human may deliberately build a below-standard item (e.g. a trivial chore) by
-posting a work-item comment containing the **`tokens.dor_waiver`** value. The
-gate then proceeds, but must record in the plan's Reviewed Risks section:
-`DoR waived by human comment — failing items: <IDs>`. Like `agent-ready`, the
-waiver is **human-only**: an agent must never post it, request it, or suggest
-it. (This section owns the waiver's semantics; `build-from-workitem`'s Step A0
-enforces it, and the human-only rule class is defined in the `ado.config.yml`
-tokens comment.)
+posting a work-item comment containing the **`tokens.dor_waiver`** value. Like
+`agent-ready`, the waiver is **human-only**: an agent must never post it,
+request it, or suggest it. (This section owns the waiver's *definition*; the
+gate mechanics that honor it are owned by `build-from-workitem` plan.md A0, and
+the human-only rule class is defined in the `ado.config.yml` tokens comment.)
 
 ## Record Block (HTML — appended to the PBI description at authoring time)
 

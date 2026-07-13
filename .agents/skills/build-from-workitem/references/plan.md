@@ -11,13 +11,34 @@ If no plan comment exists, run the Definition-of-Ready gate, then generate one.
 
 Before any planning, validate the work item against the **Definition of Ready**
 (`workitem-templating`
-[definition-of-ready.md](../../workitem-templating/references/definition-of-ready.md)).
-That file is the single source of truth for the checklist, the Hard/Soft
-semantics, and the full **Gate behavior** — pass/fail outcomes, the
-Refinement-Needed comment, the human-only waiver, and re-run idempotency.
-Follow its *Gate behavior* section verbatim: Hard failures stop this branch
-(Soft failures carry into the plan's **Reviewed Risks** section); a pass
-proceeds to A1.
+[definition-of-ready.md](../../workitem-templating/references/definition-of-ready.md)
+— the single source of truth for the checklist, the Hard/Soft semantics, the
+waiver token's definition, and both templates the gate uses). Gate procedure:
+
+1. Evaluate every checklist item against the current PBI description + child
+   Tasks.
+2. **All Hard items pass** → proceed to A1. Note any Soft failures for the
+   plan's **Reviewed Risks** section.
+3. **Any Hard item fails** → post the **Refinement-Needed comment** (template
+   in definition-of-ready.md) listing each failing ID with the *specific* gap
+   (quote the missing/vague text, don't just cite the rule), then **stop**.
+   Do not add or change any tag.
+4. **Idempotency on re-runs:** before posting, check whether the newest agent
+   comment is already a refinement-needed comment (contains the
+   `tokens.refinement_needed` value from config) citing the **same failing DoR
+   IDs as this evaluation**. If so, report to the user without posting a
+   duplicate. Do **not** condition on `System.ChangedDate`: posting the gate
+   comment itself revs the work item (`ChangedDate` equals the comment's
+   `createdDate` exactly), and tag/state edits also rev it without touching
+   the description — a date check posts a duplicate on every re-run. The gate
+   re-evaluates the DoR from the *current* description anyway, so
+   same-failing-IDs is the sufficient test.
+
+**Waiver mechanics:** if a human comment contains the `tokens.dor_waiver`
+value (the token's definition and the human-only rule are owned by
+definition-of-ready.md), the gate proceeds despite Hard failures, but must
+record in the plan's Reviewed Risks section:
+`DoR waived by human comment — failing items: <IDs>`.
 
 This gate protects the pipeline even when a PBI was hand-written and never went
 through `refine-workitem`. Never plan against a vague PBI.

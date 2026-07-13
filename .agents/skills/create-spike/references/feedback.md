@@ -36,11 +36,12 @@ bounded pass per round, not from unbounded autonomous digging.
 ## B3. Amend the findings comment in place
 
 Fold the new findings into the findings comment via the `azure-devops`
-`edit-comment` op (per the amendment rules in `workitem-templating`
+`edit-comment` op (comment template: `workitem-templating`
 [spike-findings.md](../../workitem-templating/references/spike-findings.md)):
-touch only the sections that changed, and update **Recommended Outcome** if
-the recommendation moved. Skip this step when every comment was answerable
-from the existing findings.
+edit only the sections the new findings change, keep the rest intact, and
+update **Recommended Outcome** if the recommendation moved. Do not regenerate
+the whole comment from scratch — human reviewers diff revisions. Skip this
+step when every comment was answerable from the existing findings.
 
 ## B4. Respond and stop
 

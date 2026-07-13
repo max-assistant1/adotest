@@ -6,8 +6,8 @@ discussion comments, so Markdown would be escaped and shown literally.
 
 Used by the `refine-workitem` skill as the `--description` when creating the
 **buildable unit** (Scrum *Product Backlog Item*, Agile *User Story*, Basic
-*Issue* — detect the type via the `azure-devops` `detect-process` op, never
-hardcode). Consumed downstream by `build-from-workitem` (DoR gate + plan
+*Issue* — type detection is `refine-workitem` Step 5 / the `detect-process`
+op; never hardcoded). Consumed downstream by `build-from-workitem` (DoR gate + plan
 traceability) and `review-workitem-pr` (AC verification). **No comment marker**
 — this is the description, not a discussion comment.
 
