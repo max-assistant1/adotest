@@ -47,5 +47,5 @@ Posted on the work item after the PR is opened.
 merges.</p>
 ```
 
-Note the closing line: unlike GitHub's `Closes #N` auto-close, ADO closure is
-governed by the board's PR-completion policy — not a magic string.
+Note the closing line: there is no `Closes #N` auto-close — closure is
+governed by the board's PR-completion policy, not a magic string.

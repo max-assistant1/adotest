@@ -70,8 +70,7 @@ chains are out of scope for this example.
 
 ## State Model
 
-GitHub `state:*` labels map to Azure DevOps **work-item Tags** (configured in
-`ado.config.yml`):
+Workflow state rides on **work-item Tags** (configured in `ado.config.yml`):
 
 | Tag | Meaning |
 | --- | --- |
@@ -90,13 +89,6 @@ gate when a work item fails the Definition of Ready) and `tokens.dor_waiver`
 (**human-only**, overrides the gate for deliberately below-standard items —
 same rule class as `agent-ready`). Token and marker values live in
 `ado.config.yml`; formats live in `workitem-templating`.
-
-## Key ADO ≠ GitHub Differences
-
-- **No `Closes #N`.** PRs link via `az repos pr create --work-items <id>` and
-  `AB#<id>` mentions; closure follows the board's PR-completion policy.
-- Everything else (tag add/remove asymmetry, comment editing, auth) is owned
-  by the `azure-devops` skill's operations.
 
 ## Configuration
 

@@ -166,7 +166,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 - **Done when:** the `/_apis/tokens/pats` curl recipe exists in exactly one
   file.
 
-### 2.3 Consolidate the "ADO ≠ GitHub" list (Claude - DONE; deviation: no owner section created — azure-devops/SKILL.md never had one, and the facts already live at their ops (`create-pr`, `add-tag`/`remove-tag`, `edit-comment`, setup.md). AGENTS.md keeps the `Closes #N` fact + a pointer to the skill's operations.)
+### 2.3 Consolidate the "ADO ≠ GitHub" list (Claude - DONE; superseded by JT: the section is deleted outright, not consolidated — the pipeline is ADO-only, no GitHub framing anywhere. The facts already live at their ops (`create-pr`, `add-tag`/`remove-tag`, `edit-comment`, setup.md). GitHub mentions also removed from AGENTS.md State Model intro and feedback-and-completion.md; `port-skill`/`pipeline-retro` keep theirs (out of scope).)
 
 - **Files:** `AGENTS.md` (~L94-101), `azure-devops/SKILL.md` (owner, ~L43-57)
 - **Change:** AGENTS.md's 4-item list shrinks to the one human-relevant fact
