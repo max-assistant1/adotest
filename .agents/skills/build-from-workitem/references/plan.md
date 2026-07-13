@@ -24,7 +24,7 @@ waiver token's definition, and both templates the gate uses). Gate procedure:
    (quote the missing/vague text, don't just cite the rule), then **stop**.
    Do not add or change any tag.
 4. **Idempotency on re-runs:** before posting, check whether the newest agent
-   comment is already a refinement-needed comment (contains the
+   comment is already a Refinement-Needed comment (contains the
    `tokens.refinement_needed` value from config) citing the **same failing DoR
    IDs as this evaluation**. If so, report to the user without posting a
    duplicate. Do **not** condition on `System.ChangedDate`: posting the gate
