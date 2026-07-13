@@ -74,8 +74,8 @@ enforces it, and the human-only rule class is defined in that skill's
 <h2>Definition of Ready</h2>
 <p>Checked by <code>refine-workitem</code> on <i>&lt;YYYY-MM-DD&gt;</i>:
 Hard items DoR-1…9 <b>pass</b>.
-Soft items: DoR-10 &lt;pass|fail — note&gt;, DoR-11 &lt;pass|fail — note&gt;,
-DoR-12 &lt;pass|fail — note&gt;, DoR-13 &lt;pass|fail — note&gt;.</p>
+Soft items: DoR-10 &lt;pass|fail — note&gt;, DoR-9 &lt;pass|fail — note&gt;,
+DoR-10 &lt;pass|fail — note&gt;, DoR-11 &lt;pass|fail — note&gt;.</p>
 ```
 
 (On any Hard failure at authoring time there is nothing to record — the PBI must
