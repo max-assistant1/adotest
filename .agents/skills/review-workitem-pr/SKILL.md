@@ -79,8 +79,8 @@ comment text, and the diff summary inline (it cannot read ADO).
    and does the named test (`test_<slug>__ac<n>`, per the traceability table)
    actually assert it? Verdict per AC: `met` / `partial` / `not met`, each with
    evidence (`file:line`, test name). Run the named tests if the toolchain is
-   available (`verify.precommit` from `ado.config.yml`, resolved per the
-   two-directory PATH note in `build-from-workitem`).
+   available: `scripts/verify.sh precommit` from the example dir — it runs
+   `verify.precommit` (`ado.config.yml`) inside the code repo.
 2. **Plan adherence** — diff vs the plan's Scope + Implementation Steps. Every
    deviation: was it noted in the PR body, and is it justified?
 3. **Findings** — correctness defects in the changed code, most severe first,

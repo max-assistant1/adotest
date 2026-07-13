@@ -25,9 +25,11 @@ This prompt combines two approaches that worked well before:
 
 - **Skill(s) to port:** `<openshell skill name(s)>` — e.g. `create-spike`,
   `triage-issue`, `review-security-issue`, `create-github-pr`. If not given, ask.
-- **OpenShell repo path:** `/home/mxmz/Documents/GIT/OpenShell` (source of truth
-  for the agentic content — read the skill there, don't reconstruct from memory).
-- **ADO example path:** `/home/mxmz/Documents/GIT/adotest` (the target).
+- **OpenShell repo path:** `openshell_repo` in `ado.config.local.yml`
+  (machine-local, gitignored) — the source of truth for the agentic content;
+  read the skill there, don't reconstruct from memory. If unset, ask.
+- **ADO example path:** the root of this repo (the directory holding
+  `ado.config.yml`) — the target.
 
 If porting several skills, do them one at a time: full analyse → plan → grill →
 build → verify loop per skill, unless I say otherwise.

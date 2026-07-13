@@ -4,6 +4,11 @@
 # refine-workitem, build-from-workitem, review-workitem-pr, pipeline-retro,
 # azure-devops, workitem-templating) read from here.
 # Fill it in once for your organization, project, and repository.
+#
+# Layering: this file holds org/project-level values and is committed.
+# Machine-local values (paths that differ per clone/machine, e.g. `code_repo`)
+# live in `ado.config.local.yml` next to this file — gitignored, template in
+# `ado.config.local.example.yml`.
 
 # ── Connection ──────────────────────────────────────────────────────────────
 organization: https://dev.azure.com/max-assistant1   # your ADO org URL
@@ -47,9 +52,13 @@ tokens:
 commit_types: [feat, fix, refactor, chore, perf, docs]
 
 # ── Verification (replaces OpenShell's hardcoded `mise run …`) ──────────────
+# Skills never run these commands directly: `scripts/verify.sh [precommit|e2e]`
+# reads them, resolves the toolchain from this repo's mise env, and runs them
+# inside the code repo (`code_repo` from ado.config.local.yml). Keep each
+# command a single-line quoted string — verify.sh parses this file with sed.
 verify:
   # Command that runs lint + format + unit tests. Must exit non-zero on failure.
-  # Runs in the code repo (max-assistant clone), a uv-managed Python project.
+  # Runs in the code repo, a uv-managed Python project.
   precommit: "uv run ruff check src tests && uv run ruff format --check src tests && uv run pytest -q"
   # Optional end-to-end command. Leave "" to disable the E2E phase entirely.
   e2e: ""

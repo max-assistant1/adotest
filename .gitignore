@@ -1,3 +1,6 @@
 # Project-local toolchain and Azure state (contains credentials after az login)
 .venv/
 .azure/
+
+# Machine-local config (paths differ per clone/machine)
+ado.config.local.yml

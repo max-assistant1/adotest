@@ -90,6 +90,11 @@ same rule class as `agent-ready`). Token and marker values live in
 `ado.config.yml` at the repo root is the single genericization seam: connection
 details, the state tag names, the `verify.precommit` / `verify.e2e` commands
 (replacing OpenShell's hardcoded `mise run …`), and `docs_impact_paths`.
+Machine-local values — paths that differ per clone/machine, e.g. `code_repo`
+(the local clone of the code repo) — live in `ado.config.local.yml`
+(gitignored; template: `ado.config.local.example.yml`). Verification always
+runs through `scripts/verify.sh [precommit|e2e]`, which resolves the toolchain
+from this repo's mise env and runs the configured command inside the code repo.
 
 ## Commits
 

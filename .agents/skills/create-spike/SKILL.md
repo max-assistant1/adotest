@@ -5,22 +5,13 @@ description: Investigate a plain-language problem description by deeply explorin
 
 # Create Spike
 
-Investigate a problem, map it to the codebase, and drive the resulting **Spike**
+Investigate a problem or a new , map it to the codebase, and drive the resulting **Spike**
 work item through its lifecycle: investigation → findings → human review loop →
-human-decided outcome (**PBI stubs** or **drop**).
-
-A **spike** is an exploratory, code-related investigation. The user has a vague
-idea — a feature they want, a bug they've noticed, a performance concern — but
-hasn't mapped it to code, assessed feasibility, or decided whether it becomes
-work. This skill does the mapping and carries the spike to its resolution. The
-deliverable is decided by the *findings*, not at invocation: further PBIs, or a
-justified "don't do this."
+human-decided outcome.
 
 This skill operates as a **stateful workflow** — run it repeatedly against the
 same spike. Each invocation inspects the spike's **tags**, **findings comment**,
-and discussion history to determine the correct next action. The spike is
-self-contained: its findings live in a marked comment on the spike itself (the
-analogue of `build-from-workitem`'s plan comment), owned entirely by this skill.
+and discussion history to determine the correct next action.
 
 This is an **orchestrator** (the "when"): every ADO call goes through the
 `azure-devops` skill, every piece of posted content through the
@@ -55,8 +46,7 @@ circumstances** should this skill or any agent:
 - Resolve a spike without one present
 
 The findings comment *recommends* an outcome; the human *decides* it. If no
-outcome tag is present, the resolve branch never runs. This is the same rule
-class as `build-from-workitem`'s `agent-ready` tag.
+outcome tag is present, the resolve branch never runs.
 
 ## Agent Comment Markers
 
@@ -108,11 +98,6 @@ Invoked with a spike ID → fetch work item + comments, read tags
         address." → STOP
 ```
 
-Both outcome tags present is a conflict: report it and stop — a human must
-remove one. As in `build-from-workitem`, feedback (Branch B) runs **before**
-resolution (Branch C): unanswered comments may be the reason the human's
-decision would change.
-
 ## Step 1: Determine the Invocation Mode
 
 - **A problem statement** (no ID) → Branch A. Extract **what** they want,
@@ -137,7 +122,7 @@ comment** (matches no configured marker). Record the findings comment's `id`
 
 Using the state machine above, decide based on:
 
-1. Whether a findings comment exists (and whether `investigating` is present).
+1. Whether a findings comment exists.
 2. Whether any human comment is newer than the last agent activity (findings
    `modifiedDate` or the newest spike-conversation comment's `createdDate`).
 3. Which tags are present (`investigating`, `review-ready`, `spike-pbi`,

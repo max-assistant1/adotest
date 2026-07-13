@@ -81,8 +81,8 @@ to exercise the critique.
 - In `adotest`: mise env active, `az` reachable, auth verified exactly per the
   `azure-devops` setup reference. Failure → STOP and report.
 - In the code repo: on `main`, clean, tracking the configured remote. Smoke-run
-  `verify.precommit` (resolved per the two-directory PATH note in
-  `build-from-workitem`) — it must be green before anything starts.
+  `scripts/verify.sh precommit` (from `adotest`) — it must be green before
+  anything starts.
 
 ### Phase 1 — Spike
 Run `create-spike` with the problem statement above. Evaluate: one clarifying

@@ -1,0 +1,13 @@
+# Machine-local configuration — copy to `ado.config.local.yml` (gitignored)
+# and fill in for this machine. Org/project-level values live in the committed
+# `ado.config.yml`; this file holds only what differs per clone/machine.
+# Keep values single-line — scripts/verify.sh parses this file with sed.
+
+# Absolute path to the local clone of the code repo (the Azure Repos
+# `repository` named in ado.config.yml). All git operations and verification
+# run there; scripts/verify.sh reads this key.
+code_repo: /absolute/path/to/code-repo-clone
+
+# Only used by the port-skill meta-skill: local clone of the OpenShell repo,
+# the source of truth for skills being ported. Omit if you don't port skills.
+openshell_repo: /absolute/path/to/OpenShell

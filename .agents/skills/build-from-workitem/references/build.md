@@ -114,8 +114,9 @@ For **each** child Task, in plan order:
    - the plan's implementation step(s) and AC-Traceability rows for this Task,
      with their per-step `files:` pointers;
    - the PBI's Non-goals and Constraints — the binding decisions;
-   - the resolved verify command (SKILL.md Prerequisites, "Toolchain PATH
-     across the two-directory split").
+   - the verify command as the absolute path to this example's
+     `scripts/verify.sh` plus the mode (e.g. `<example-dir>/scripts/verify.sh
+     precommit`) — runnable from anywhere, including the code repo.
    Nothing else goes in: no discussion history, no prior Tasks' tool output —
    the branch's commits are the sibling context, read from the repo
    just-in-time. Instruct the sub-agent to follow the plan (deviate only if
@@ -125,9 +126,9 @@ For **each** child Task, in plan order:
    the check, and return a condensed summary: files changed, test names,
    check output, any deviation. Every ADO call, commit, and state transition
    stays in the orchestrator.
-4. **Verify the slice:** run `verify.precommit` (commands owned by
-   `ado.config.yml`; toolchain resolution per SKILL.md Prerequisites, "Toolchain
-   PATH across the two-directory split") in the orchestrator, even though the
+4. **Verify the slice:** run `scripts/verify.sh precommit` (commands owned by
+   `ado.config.yml`; the script runs them in the code repo) in the
+   orchestrator, even though the
    sub-agent already ran it — a returned summary is a claim, not a gate.
    Red → fix it now, while this Task is
    still the active context; never transition a Task to Done on a red check.
@@ -193,12 +194,9 @@ phase**.
 #### Phase 1: Pre-commit (unit tests + lint + format)
 
 ```bash
-# verify.precommit from ado.config.yml — run in the code repo.
-# If the toolchain comes from this example's mise env, resolve it first (see
-# SKILL.md Prerequisites, "Toolchain PATH across the two-directory split"):
-#   UV=$(cd <example-dir> && mise which uv)
-#   (cd <code-repo> && "$UV" run <lint/format/unit-test command>)
-<your lint/format/unit-test command>
+# Runs verify.precommit (ado.config.yml) inside the code repo (code_repo from
+# ado.config.local.yml), resolving the toolchain itself.
+scripts/verify.sh precommit
 ```
 
 **If it fails:** read the errors, fix them (test failures, lint, formatting),
@@ -215,7 +213,7 @@ that manual intervention is needed. Do not proceed if Phase 1 is not green.
 git diff --name-only main
 ```
 
-If E2E applies, run `verify.e2e` with the same 3-attempt retry loop. Distinguish
+If E2E applies, run `scripts/verify.sh e2e` with the same 3-attempt retry loop. Distinguish
 **test bugs** (the test is wrong) from **implementation bugs** (the code is
 wrong) and fix accordingly. **If all 3 attempts fail**, stop and report which
 tests fail, the output from the last attempt, whether the failures look like test

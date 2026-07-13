@@ -30,21 +30,22 @@ also uses the `verify.precommit` / `verify.e2e` commands and
   (Entra ID). See the `azure-devops` skill's setup section.
 - You must be in a git repository backed by the configured Azure Repos repo.
 - **The code repo is a *separate* directory from this example** (which holds the
-  skills + `ado.config.yml`). All `az` runs from the example dir; all git/verify
-  runs from the code repo. `verify.precommit` must be a **real command that is
-  green on a clean checkout** and whose toolchain (e.g. `uv`, `npm`) is reachable
-  when verify runs — smoke-run it once before building. A placeholder or missing
-  command means Step 10 can never pass; stop and report rather than build blind.
-- **Toolchain PATH across the two-directory split.** If the verify toolchain is
-  provisioned by *this example's* mise env (this repo's `mise.toml` pins `uv`), it
-  is **not** on `PATH` in the code repo, which has no mise config — a bare
-  `uv run …` there fails `command not found`. Resolve the binary from the example's
-  mise and invoke it in the code repo, e.g.
-  `UV=$(cd <example-dir> && mise which uv); (cd <code-repo> && "$UV" run …)`. Do
-  this for the Step 10 verify run and any per-Task checks. The split cuts both
-  ways: the pinned `az` lives in *this example's* mise env, so `az` (even via
-  `mise exec -- az`) fails from the code repo — run every `az` command from the
-  example dir, per the "all `az` runs from the example dir" rule above.
+  skills + `ado.config.yml`). All `az` runs from the example dir; all git
+  operations run from the code repo, whose local path is `code_repo` in
+  `ado.config.local.yml` (machine-local, gitignored — layering rule in the
+  `ado.config.yml` header). `verify.precommit` must be a **real command that is
+  green on a clean checkout** — smoke-run `scripts/verify.sh` once before
+  building. A placeholder or missing command means Step 10 can never pass;
+  stop and report rather than build blind.
+- **All verification runs through `scripts/verify.sh [precommit|e2e]`** (the
+  Step 10 runs and any per-Task checks). The script owns the two-directory
+  toolchain split: it resolves the toolchain from this example's mise env,
+  reads `code_repo`, and runs the configured command inside the code repo.
+  Never run a bare `uv run …` in the code repo yourself — it has no mise
+  config, so the toolchain is not on `PATH` there (`command not found`). The
+  split cuts both ways: the pinned `az` lives in *this example's* mise env, so
+  `az` fails from the code repo — run every `az` command from the example dir,
+  per the "all `az` runs from the example dir" rule above.
 
 ## Provenance: spike → stub → buildable unit → tasks
 
