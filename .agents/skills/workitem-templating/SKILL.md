@@ -1,13 +1,23 @@
 ---
 name: workitem-templating
-description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, and branch naming. Pure content; contains no Azure DevOps calls. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
+description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, and branch naming — plus the cross-skill content contracts (AC format, DoR checklist, marker formats and detection, stub contract, verdict semantics). No tracker calls; no workflow procedures — those live in the orchestrators. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
 ---
 
 # Work Item Templating
 
 This skill owns **all content** the ADO build workflow posts — the full list
-is the Template Routing table below. It contains **no tracker calls** — the
-`azure-devops` skill posts whatever this skill produces.
+is the Template Routing table below — plus the **cross-skill content
+contracts**: the AC format, the DoR checklist and its Hard/Soft semantics, the
+marker formats and their detection rules, the stub contract, and the verdict
+semantics. It contains **no tracker calls** (the `azure-devops` skill posts
+whatever this skill produces) and **no workflow procedures** — when and how
+the flow behaves is owned by the orchestrators.
+
+**Boundary rule for additions:** a rule belongs here only if it defines what
+content *is* — a format, a template body, or a contract with two or more
+consumer skills. A rule about what an agent *does* (gates, ordering,
+idempotency, tag or state actions) belongs to the orchestrator that executes
+it, even when it reads this skill's content.
 
 The orchestrator skills decide *when* to use each template;
 this skill decides *what the content looks like*. The full template bodies live

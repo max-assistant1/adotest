@@ -93,8 +93,10 @@ how many buildable units the findings suggest and the one-line story of each.
 For Drop: why no action is the right call (already works, not feasible, cost
 exceeds value…).&gt;</p>
 <p><i>This is a recommendation only. A human decides the outcome by applying a
-spike outcome tag (<code>spike-pbi</code> or <code>spike-drop</code> — values
-from config <code>tags.*</code>); agents never apply them.</i></p>
+spike outcome tag (<code>spike-pbi</code> or <code>spike-drop</code>); agents
+never apply them.</i></p>
+<!-- The tag values above are the config tags.* defaults - substitute if config
+     changes them (see the note at the top of this file). -->
 ```
 
 **Amendment procedure:** owned by `create-spike`

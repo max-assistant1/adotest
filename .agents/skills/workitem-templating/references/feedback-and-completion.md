@@ -33,8 +33,9 @@ Posted on the work item after the PR is opened.
   <li>Task #&lt;id&gt; — &lt;title&gt; — ✅ Done</li>
 </ul>
 <p><i>Each Task was driven To&nbsp;Do → In&nbsp;Progress → Done with its own
-<code>AB#&lt;id&gt;</code> commit; the PR was gated on all Tasks being Done.
-(Omit this section if the unit had no child Tasks.)</i></p>
+<code>AB#&lt;id&gt;</code> commit; the PR was gated on all Tasks being Done.</i></p>
+<!-- Omit the Child Tasks section (list + footnote) if the unit had no child
+     Tasks. -->
 <h3>Tests</h3>
 <ul>
   <li>Unit: &lt;count&gt; tests added</li>
