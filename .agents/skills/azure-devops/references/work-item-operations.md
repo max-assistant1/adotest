@@ -14,7 +14,9 @@
 >   Repos **PR** descriptions do render Markdown — only work-item comments are
 >   HTML.)
 > - **`az devops invoke` api-version:** use `7.1-preview`, **not**
->   `7.1-preview.3` — it mis-parses the numeric sub-revision suffix.
+>   `7.1-preview.3` — it mis-parses the numeric sub-revision suffix
+>   (`could not convert string to float: '7.1.3'`); the plain `-preview` form
+>   resolves to the current revision.
 
 ## Operations
 
@@ -76,7 +78,7 @@ No stock process (Basic / Agile / Scrum) ships a **`Spike`** type. A project
 **may add one as a custom type**, though — always trust `list-work-item-types`,
 not the stock table.
 
-Same `7.1-preview` api-version caveat as `fetch-comments`.
+(api-version caveat: see the file header.)
 
 ### op: list-work-item-type-states
 
@@ -201,11 +203,7 @@ az devops invoke \
 
 Each element of `.comments[]` has `id`, `text` (**HTML**), `createdBy.displayName`,
 `createdDate`, `modifiedDate`. Record the `id` of the build-plan comment — it is
-required to edit it in place.
-
-> **api-version:** use `7.1-preview`, **not** `7.1-preview.3`. `az devops invoke`
-> mis-parses the numeric sub-revision suffix (`could not convert string to
-> float: '7.1.3'`). The plain `-preview` form resolves to the current revision.
+required to edit it in place. (api-version caveat: see the file header.)
 
 ### op: read-tags
 
@@ -262,23 +260,14 @@ token is rejected for this write. What does NOT work — don't waste time on the
 `az rest` (302 → sign-in), a raw `az account get-access-token` Bearer (302), and
 the git `vso.code_write` PAT (401, wrong scope). What **works** is a
 `vso.work_write` PAT via Basic auth — mint it exactly like the Git-transport PAT
-in `setup.md`, changing only the scope:
+recipe in `setup.md`, changing only the scope
+(`"scope":"vso.work_write"`, displayName e.g. `agent-workitem`), then:
 
 ```bash
-TOKEN=$(az account get-access-token \
-  --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv)
-WORKITEM_PAT=$(curl -s -X POST \
-  "https://vssps.dev.azure.com/<ORG>/_apis/tokens/pats?api-version=7.1-preview.1" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-VSS-ForceMsaPassThrough: true" \
-  -H "Content-Type: application/json" \
-  -d '{"displayName":"agent-workitem","scope":"vso.work_write","validTo":"<UTC-expiry>","allOrgs":false}' \
-  | python3 -c 'import sys,json;print(json.load(sys.stdin)["patToken"]["token"])')
 WORKITEM_PAT_B64=$(printf ':%s' "$WORKITEM_PAT" | base64 -w0)
 ```
 
-The PAT is short-lived — re-mint when it expires; never commit it. (For an
-Entra-org, not MSA, drop the `X-VSS-ForceMsaPassThrough` header.) `add-tag` does
+The PAT is short-lived — re-mint when it expires; never commit it. `add-tag` does
 **not** need this PAT — only removal does.
 
 > **Note:** `az devops invoke --resource workitems` cannot do this update — its
@@ -294,9 +283,8 @@ az boards work-item update --id <id> --detect false \
   --organization "$ORG_URL" --discussion "<HTML body>"
 ```
 
-The discussion stores and renders **HTML** — pass an HTML body from
-`workitem-templating` (marker formats are owned there). Markdown is escaped
-and shown literally, so do not send Markdown here.
+Pass an HTML body from `workitem-templating` (marker formats are owned there;
+HTML-not-Markdown rule: see the file header).
 
 ### op: edit-comment (in place)
 
@@ -316,5 +304,5 @@ az devops invoke \
 ```
 
 Write the HTML body to a temp file first (avoids shell-quoting issues). Preserve
-the revision-history footer in the body. Same `7.1-preview` api-version caveat
-as `fetch-comments`.
+the revision-history footer in the body. (api-version caveat: see the file
+header.)

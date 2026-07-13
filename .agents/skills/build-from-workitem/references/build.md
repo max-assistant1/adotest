@@ -54,10 +54,10 @@ Use the `azure-devops` skill's `add-tag` op to add `in-progress`.
 ### Step 7a: Reconcile Child Tasks per the Approved Plan
 
 The plan comment's **Proposed Task Changes** section (see `workitem-templating`
-`build-plan.md`) carries the corrections A1 step 2a found when mapping the plan
-onto `refine-workitem`'s provisional contract slices. The human's `agent-ready`
-on the plan authorized them; apply them now, before any implementation, so
-Step 8 builds against a Task set that is true.
+`build-plan.md`) carries the corrections A1 step 2a found, and the human's
+`agent-ready` authorized (contract: SKILL.md, "The Child-Task Contract").
+Apply them now, before any implementation, so Step 8 builds against a Task set
+that is true.
 
 - **Section says `Task decomposition confirmed against code.`** → nothing to
   do; proceed to Step 8.
@@ -298,10 +298,8 @@ Report the PR web URL and the work-item URL (via the `azure-devops` skill's
 If the `in-progress` tag is present, the skill was previously started but may not
 have completed.
 
-1. Check for an existing branch matching the work-item ID, anchored to the
-   `<prefix>/<id>-` convention so a bare digit match doesn't false-positive
-   (`git branch -r | grep -iE "/(feat|fix|refactor|chore|perf|docs)/<id>-"` —
-   the alternation is config `commit_types`, rendered with the defaults).
+1. Check for an existing branch for this work item via the `azure-devops`
+   skill's `detect-conflicts` op (anchored to the `<prefix>/<id>-` convention).
 2. If found, check it out and inspect state (uncommitted? committed but not
    pushed? pushed but no PR?).
 3. Resume from the appropriate step (9, 10, 12, or 13). If any child Task is

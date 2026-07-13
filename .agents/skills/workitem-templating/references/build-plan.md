@@ -43,11 +43,9 @@ PR on all Tasks being Done. (Omit this section if the unit has no child Tasks.)<
   <li><b>remove #&lt;id&gt;:</b> &lt;why this slice has no corresponding change&gt;</li>
 </ul>
 <p><i>Always present. If planning confirmed the slicing, the single entry is
-"Task decomposition confirmed against code." The child Tasks are provisional
-contract slices from <code>refine-workitem</code>; human approval of this plan
-(<code>agent-ready</code>) authorizes these changes, and the build applies them
-(build-from-workitem build.md Step 7a) before implementing — removals are
-close-as-Removed with a comment, never deletion.</i></p>
+"Task decomposition confirmed against code." Removals are close-as-Removed with
+a comment, never deletion. (Contract: build-from-workitem SKILL.md, "The
+Child-Task Contract".)</i></p>
 <h3>Test Plan</h3>
 <ul>
   <li><b>Unit tests:</b> &lt;what will be tested and where the tests live&gt;</li>

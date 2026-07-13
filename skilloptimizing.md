@@ -155,7 +155,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
   `build-from-workitem` (see `AGENTS.md`, 'Workflow Chain')."
 - **Done when:** AGENTS.md holds the only chain diagram in the repo.
 
-### 2.2 Deduplicate the PAT-minting recipe
+### 2.2 Deduplicate the PAT-minting recipe (Claude - DONE)
 
 - **Files:** `azure-devops/references/setup.md` (owner, keep),
   `azure-devops/references/work-item-operations.md` (`remove-tag`, ~L266-287)
@@ -166,7 +166,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 - **Done when:** the `/_apis/tokens/pats` curl recipe exists in exactly one
   file.
 
-### 2.3 Consolidate the "ADO ≠ GitHub" list
+### 2.3 Consolidate the "ADO ≠ GitHub" list (Claude - DONE; deviation: no owner section created — azure-devops/SKILL.md never had one, and the facts already live at their ops (`create-pr`, `add-tag`/`remove-tag`, `edit-comment`, setup.md). AGENTS.md keeps the `Closes #N` fact + a pointer to the skill's operations.)
 
 - **Files:** `AGENTS.md` (~L94-101), `azure-devops/SKILL.md` (owner, ~L43-57)
 - **Change:** AGENTS.md's 4-item list shrinks to the one human-relevant fact
@@ -174,7 +174,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
   plus "full list: `azure-devops` skill, 'ADO ≠ GitHub'". Depends on 1.4.
 - **Done when:** the behavioral list lives only in azure-devops/SKILL.md.
 
-### 2.4 Point Branch D at the detect-conflicts op
+### 2.4 Point Branch D at the detect-conflicts op (Claude - DONE)
 
 - **Files:** `build-from-workitem/references/build.md` Branch D (~L301-304)
 - **Change:** delete the restated anchored-grep command and rendered
@@ -184,7 +184,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 - **Done when:** the rendered alternation `(feat|fix|refactor|chore|perf|docs)`
   appears only in `repo-and-pr-operations.md`.
 
-### 2.5 Slim the Child-Task-contract restatements (largest cut, ~200 words)
+### 2.5 Slim the Child-Task-contract restatements (largest cut, ~200 words) (Claude - DONE)
 
 - **Files:** owner stays `build-from-workitem/SKILL.md` "The Child-Task
   Contract"; trim `references/plan.md` A1 step 2a,
@@ -198,7 +198,7 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 - **Done when:** the words "provisional until plan approval" (and its
   rationale) appear in one place; consumers carry ≤ 1 sentence + pointer.
 
-### 2.6 De-duplicate inside work-item-operations.md
+### 2.6 De-duplicate inside work-item-operations.md (Claude - DONE)
 
 - **Files:** `azure-devops/references/work-item-operations.md`
 - **Change:**

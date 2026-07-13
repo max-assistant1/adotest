@@ -36,18 +36,16 @@ Instruct the reviewer to:
 1. Read the description thoroughly and identify what must change in the codebase.
 2. Map the requirements to existing code — read the relevant source files.
 2a. **Map the implementation steps onto the child Tasks** — ideally one step per
-    Task, in Task order. The Tasks are `refine-workitem`'s *contract slices*,
-    provisional until plan approval; this step is where the slice invariant
-    (independently implementable, independently testable) first meets real code.
+    Task, in Task order. This step is where the slice invariant (independently
+    implementable, independently testable) first meets real code (contract:
+    SKILL.md, "The Child-Task Contract").
     Record every mismatch as an entry in the plan's **Proposed Task Changes**
     section (template in `workitem-templating` `build-plan.md`): a needed change
     with no Task → `add`, a Task whose slice boundary is wrong → `edit #<id>`, a
     Task with no corresponding change → `remove #<id>`. If the slicing survives
     contact with the code, the section's single entry is
     `Task decomposition confirmed against code.` — never omit it, so a reader can
-    distinguish "confirmed" from "never checked". Human plan approval
-    (`agent-ready`) authorizes the changes; Branch C applies them (build.md
-    Step 7a) before implementing.
+    distinguish "confirmed" from "never checked".
     **Scope guard — re-split is not a Task change.** If the mismatch is really
     that the work item carries more than one buildable unit (the plan-time
     analogue of `refine-workitem` Step 2a's split heuristics), do not propose
