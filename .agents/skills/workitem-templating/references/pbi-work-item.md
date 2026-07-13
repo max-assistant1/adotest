@@ -1,7 +1,8 @@
 # PBI Work-Item Body (buildable unit)
 
-Format: **HTML** (work-item **description**), like the Spike body — see SKILL.md
-for the HTML-vs-Markdown rule.
+Format: **HTML** (work-item **description**). See SKILL.md for the
+HTML-vs-Markdown rule — work-item descriptions render HTML exactly like
+discussion comments, so Markdown would be escaped and shown literally.
 
 Used by the `refine-workitem` skill as the `--description` when creating the
 **buildable unit** (Scrum *Product Backlog Item*, Agile *User Story*, Basic

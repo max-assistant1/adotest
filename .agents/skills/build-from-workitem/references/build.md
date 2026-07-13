@@ -37,9 +37,11 @@ report it and stop — do not create a competing PR.
 
 ### Step 6: Create Branch
 
-Determine the branch prefix from the plan's work-item type (see the
-`workitem-templating` **Branch Naming** table). Get the user handle from the
-`azure-devops` skill's `current-user` op, then:
+If Step 5 chose to **continue on an existing branch**, check that branch out
+(`git fetch origin && git checkout <branch> && git pull`) instead of creating
+one, and skip to Step 7. Otherwise: determine the branch prefix from the
+plan's work-item type (see the `workitem-templating` **Branch Naming** rules).
+Get the user handle from the `azure-devops` skill's `current-user` op, then:
 
 ```bash
 git checkout main
@@ -69,7 +71,8 @@ that is true.
     `workitem-templating` `pbi-work-item.md`, then `link-work-items` (relation
     `parent`). Verify via `list-child-work-items`, not the add command's return
     value (known gotcha).
-  - `edit #<id>` — update the Task's title/description to the corrected slice.
+  - `edit #<id>` — update the Task's title/description to the corrected slice
+    (`update-work-item` op).
   - `remove #<id>` — set the Task to the type's *removed* state (discover real
     state names via `list-work-item-type-states`; e.g. Scrum `Removed`) and add
     a comment linking the plan. **Never delete** — a human may have touched it.
@@ -302,10 +305,13 @@ have completed.
    skill's `detect-conflicts` op (anchored to the `<prefix>/<id>-` convention).
 2. If found, check it out and inspect state (uncommitted? committed but not
    pushed? pushed but no PR?).
-3. Resume from the appropriate step (9, 10, 12, or 13). If any child Task is
-   still To Do / In Progress, re-run **Step 7a** first — in its idempotent-apply
-   mode only: apply proposed changes not yet reflected in the live children, and
-   never re-derive changes from a plan revised after `agent-ready`. The Task set
-   settles at plan-approval time.
+3. Resume from the appropriate step — unimplemented child Tasks → **Step 8**;
+   tests missing → **9**; uncommitted or unverified work → **10**; docs →
+   **11**; committed but not pushed → **12**; pushed but no PR → **13**; PR
+   open but completion comment / tag swap missing → **14**. If any child Task
+   is still To Do / In Progress, re-run **Step 7a** first — in its
+   idempotent-apply mode only: apply proposed changes not yet reflected in the
+   live children, and never re-derive changes from a plan revised after
+   `agent-ready`. The Task set settles at plan-approval time.
 4. If unrecoverable, report to the user and suggest starting fresh (remove the
    `in-progress` tag and re-run).

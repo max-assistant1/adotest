@@ -8,7 +8,10 @@ do **on split**.
 
 1. **Propose the partition to the human first** — each partition gets its own
    story, ACs, non-goals, and slices, cut along capability lines. Do not
-   create anything until the human accepts the split.
+   create anything until the human accepts the split. If the human **rejects**
+   the split, continue as a single PBI: skip the rest of this file, return to
+   Step 3, and record the oversize honestly — DoR-13 is Soft, so its Record
+   Block row reads `fail — split proposed and declined`.
 2. **Create the container** — the container type from `detect-process`
    (Feature in Scrum/Agile, Epic in Basic), carrying the spike's problem
    statement and the partition list. Link it `related` to the spike

@@ -107,6 +107,6 @@ plan's Reviewed Risks.</p>
   edge behavior — precisely where an agent silently invents a behavior the human
   never decided. Requiring one `[edge]` and one `[error]` AC turns refinement
   into a fill-these-blanks exercise.
-- **Keep it lean — ≤ 10 - 15 items (this line owns the cap).** Long checklists get
+- **Keep it lean — ≤ 15 items (this line owns the cap).** Long checklists get
   rubber-stamped; short ones get enforced. Add a new item only when a real
   escaped defect or pipeline finding proves a class of gap.

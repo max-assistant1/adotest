@@ -22,8 +22,8 @@ Local E2E tests passed. This comment serves as the verification record.
 
 ### Test Summary
 
-Include a fenced block with the test runner's summary line, e.g.
-`12 passed, 1 skipped in 45.32s`.
+<fenced code block containing the test runner's summary line,
+e.g. `12 passed, 1 skipped in 45.32s`>
 
 ### Tests Executed
 - `<test>` — PASSED

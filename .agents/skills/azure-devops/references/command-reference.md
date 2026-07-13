@@ -16,6 +16,7 @@
 | List type states | `az devops invoke --area wit --resource workitemtypestates … type=<urlenc>` |
 | Fetch work item | `az boards work-item show --id <id> --output json` |
 | Create work item | `az boards work-item create --type <type> --title … --description <html>` |
+| Update title/description | `az boards work-item update --id <id> --title … --description <full html>` |
 | Link parent/child | `az boards work-item relation add --id <child> --relation-type parent --target-id <parent>` |
 | List child items | `az boards work-item show --id <parent> --expand relations` → `Hierarchy-Forward` rels |
 | Set state | `az boards work-item update --id <id> --state "<state>"` |

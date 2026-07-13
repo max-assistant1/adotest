@@ -80,7 +80,7 @@ outcome).
    ([spike-findings.md](../../workitem-templating/references/spike-findings.md))
    and post it via the `azure-devops` `add-comment` op. Record its `id`.
 2. If the reviewer's issue type differs from the stub title's `<type>:` prefix,
-   update the title (`az` update via the `azure-devops` skill).
+   update the title (`azure-devops` `update-work-item` op).
 3. Swap tags — **add `review-ready` first, then remove `investigating`**
    (`add-tag`, then `remove-tag`), so the spike is never tagless if the run
    dies between the two.

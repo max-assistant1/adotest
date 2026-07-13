@@ -24,13 +24,18 @@ Markdown, PR-review marker `markers.pr_review`). (See `AGENTS.md`, "Skills".)
 
 Read `ado.config.yml` at the example root — connection details, state tag
 names, and marker/token values; every tag or marker name in this skill means
-the value configured there (`tags.*` / `markers.*` / `tokens.*`). This skill
+the value configured there (`tags.*` / `markers.*` / `tokens.*`). The code
+repo's location comes from `ado.config.local.yml` (`code_repo`) — this skill
+runs in a fresh session, so resolve that path before Step 2. This skill
 **never writes tags** and never touches `agent-ready`.
 
 ## Hard boundaries
 
-- **Advisory only.** The verdict informs the human merge decision; it does not
-  gate anything. Never merge, approve via vote, or abandon the PR.
+- **Advisory only.** The verdict informs the human merge decision; it applies
+  no tags, casts no vote, and never merges or abandons the PR. One deliberate
+  carve-out: a `REQUEST CHANGES` verdict posts as an `active` thread, which
+  blocks merge under an "all comments must be resolved" branch policy until a
+  human resolves it (see the verdict template's thread-status note).
 - **Read-only on the branch.** Never commit to or edit the PR's branch. If a
   finding needs fixing, the human decides who fixes it (typically a re-run of
   `build-from-workitem` Branch D or a manual edit).

@@ -80,11 +80,18 @@ by [definition-of-ready.md](references/definition-of-ready.md).
 
 ADO returns comment `text` as HTML with entities encoded (`>` → `&gt;`, the
 emoji → `&#127959;️`). **Do not match the raw marker string.** Classify a comment
-by testing whether its `text` contains the configured token as a literal
-substring (`markers.plan` for the plan comment, `markers.findings` for the
-spike findings comment, `markers.conversation` / `markers.spike_conversation`
-for any other agent comment) — the ASCII tokens survive HTML encoding. Anything
-matching **no** configured marker is a human comment.
+by testing whether its `text` contains the configured token in its **bolded
+form** (`<b>build-plan</b>`, `<b>spike-findings</b>`, …) — the `<b>` tags
+survive as literal markup and the ASCII tokens survive HTML encoding. Do not
+match the bare token: prose that merely *mentions* "build-plan" would
+false-positive, and the edit-in-place ops (plan refresh, findings deepening)
+would then target the wrong comment. Precedence when a comment matches more
+than one token: the single-comment markers (`markers.plan`,
+`markers.findings`) win over the conversation markers. If **two** comments
+match the same single-comment marker, the **oldest** is canonical (these
+comments are created once and edited in place) — report the duplicate rather
+than editing it. Anything matching **no** configured marker is a human
+comment.
 
 ## Template Routing
 

@@ -20,6 +20,11 @@ root. Read it first. Referenced values below:
 - `tags.*` — the state tags (the full set and their meanings live in config
   and `AGENTS.md`, "State Model")
 
+The command examples in `references/` use `$ORG_URL`
+(`https://dev.azure.com/<organization>`), `$PROJECT`, and `$REPO` — set them
+from these config values before running an op. Shell state does not persist
+between tool calls, so set them in the same command (or inline the values).
+
 ## Global rules (apply to every operation)
 
 These two constraints are cross-cutting — they hold for every operation below,

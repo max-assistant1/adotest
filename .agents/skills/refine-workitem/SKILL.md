@@ -174,10 +174,9 @@ All via the `azure-devops` skill:
    `agent-ready` (human-only — restated deliberately; owner:
    `build-from-workitem`) or `triage-needed`.
    **Stub input (Step 1):** do not create a new item — fill the stub in place
-   with the completed PBI body (`az boards work-item update --description`,
-   run through the `azure-devops` skill) and add the `review-ready` tag; its
-   title and `related` spike link already exist, so item 4's spike link is a
-   no-op.
+   with the completed PBI body (`azure-devops` `update-work-item` op) and add
+   the `review-ready` tag (`add-tag`); its title and `related` spike link
+   already exist, so item 4's spike link is a no-op.
 3. **Create each child Task** — `create-work-item --type Task` with the Task
    body, then `link-work-items` (relation `parent`, pointing at the buildable
    unit). Verify the links via `list-child-work-items`, not the add command's
@@ -193,8 +192,11 @@ the PBI body must say so explicitly (DoR-9).
 are a pure write batch — prefer the `ado-ops` sub-agent per the `azure-devops`
 skill's *Delegated batch writes* section (mechanism, thresholds, and
 partial-failure recovery live there). Item 1 (`detect-process`) stays inline —
-its output drives this skill's own decisions. Fold the returned IDs into
-Step 6.
+its output drives this skill's own decisions. **Stub-input exception:** the
+stub-fill variant of item 2 is an update to an existing item plus an
+`add-tag`, neither of which the ado-ops manifest expresses — run item 2
+inline and delegate only items 3–4 (the child Tasks and links). Fold the
+returned IDs into Step 6.
 
 The child Tasks are the **contract slicing** — by AC, from the spike's snapshot
 of the code — and are **provisional until plan approval**. That contract (who

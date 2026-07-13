@@ -20,8 +20,9 @@
    `list-work-item-types` op — never hardcode PBI/User Story/Issue.
 3. **Create each stub** (`create-work-item`, HTML stub body, **no tags**) and
    **link provenance** (`link-work-items`, relation `related`, stub → spike).
-   Verify links via `list-child-work-items`, not the add command's return
-   value (known gotcha).
+   Verify via `--expand relations` filtered for `System.LinkTypes.Related`
+   (see the `link-work-items` gotcha) — not the add command's return value,
+   and not `list-child-work-items`, which is blind to `related` links.
    Stubs follow the stub contract owned by `spike-resolution.md` (they
    deliberately fail the Definition of Ready).
 4. **Post the PBI resolution comment** on the spike (lists the created stub
@@ -36,11 +37,13 @@
    > Tasks, Definition of Ready) before it can build. (The full chain is in
    > `AGENTS.md`, "Workflow Chain".)
 
-**Delegating the write batch.** With two or more stubs, Steps 3–5 are a pure
-write batch — prefer the `ado-ops` sub-agent per the `azure-devops` skill's
-*Delegated batch writes* section (mechanism, thresholds, and partial-failure
-recovery live there). A single-stub resolve stays inline. Fold the returned
-IDs into the resolution comment and report.
+**Delegating the write batch.** With two or more stubs, Steps 3 and 5 are a
+pure write batch (CREATE / LINK / SET-STATE / VERIFY) — prefer the `ado-ops`
+sub-agent per the `azure-devops` skill's *Delegated batch writes* section
+(mechanism, thresholds, and partial-failure recovery live there). Step 4 stays
+inline either way — the ado-ops manifest has no comment verb; post the
+resolution comment after the sub-agent returns, folding in the returned stub
+IDs. A single-stub resolve stays entirely inline.
 
 ## C-Drop: outcome `spike-drop`
 

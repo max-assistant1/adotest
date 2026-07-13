@@ -144,6 +144,52 @@ mentions all backed by `tags.spike` + a tag-aware build guard (B).
 
 ---
 
+## Phase 1b — Operational-path fixes (second audit, 2026-07-13) (Claude - DONE)
+
+Bugs an executing agent would hit, found by the four-lens audit; not covered
+by Phase 1/2. All applied in one batch.
+
+- [x] **1b.1 `update-work-item` op added** to `work-item-operations.md` (+
+      command-reference.md row); the three raw/orphaned call sites now route
+      to it: `investigate.md` A3.2, `refine-workitem/SKILL.md` Step 5
+      stub-fill, `build.md` Step 7a `edit`.
+- [x] **1b.2 `related`-link verification** — `link-work-items` gotcha now
+      splits hierarchy (`list-child-work-items`) from `related`
+      (`--expand relations` filtered for `System.LinkTypes.Related`);
+      `resolve.md` C-PBI step 3 no longer verifies `related` links with the
+      hierarchy-only op.
+- [x] **1b.3 ado-ops delegation scopes corrected** — `resolve.md` delegates
+      Steps 3 and 5 only (Step 4's comment stays inline; the manifest has no
+      comment verb); `refine-workitem` Step 5 gets a stub-input exception
+      (update + add-tag are outside the manifest — item 2 inline, delegate
+      3–4).
+- [x] **1b.4 Branch D resume list** now maps state → step across 8–14
+      (Step 8 was missing: mid-implementation death livelocked at the 9a
+      gate).
+- [x] **1b.5 Step 5→6 continue-arm reconnected** — Step 6 checks out the
+      existing branch and skips creation when Step 5 chose "continue".
+- [x] **1b.6 Advisory carve-out stated** — `review-workitem-pr` Hard
+      boundaries now names the deliberate `REQUEST CHANGES`-as-`active`
+      exception instead of contradicting the verdict template.
+- [x] **1b.7 Split-rejection arm** — `split.md` step 1: on rejection,
+      continue as one PBI, DoR-13 Record Block row `fail — split proposed
+      and declined`.
+- [x] **1b.8 Reviewer code-repo location** — `review-workitem-pr`
+      Configuration now points at `ado.config.local.yml` `code_repo`
+      (fresh-session premise had no path source).
+- [x] **1b.9 Marker matching hardened** — templating SKILL.md: match the
+      bolded form (`<b>build-plan</b>`), single-comment markers take
+      precedence, oldest-wins on duplicates.
+- [x] **1b.10 Small sweeps** — e2e-attestation meta-instruction became a
+      `<placeholder>`; `$ORG_URL`/`$PROJECT`/`$REPO` mapping stated in
+      azure-devops Configuration; DoR cap reads "≤ 15 items"; build.md
+      "Branch Naming table" → "rules".
+- **Not done (deliberate):** trigger-keyword collisions in frontmatter
+  descriptions — routing changes deserve their own review; revisit with
+  Phase 3.
+
+---
+
 ## Phase 2 — Drift-prone duplication (collapse to one owner + pointers)
 
 ### 2.1 Remove refine-workitem's private pipeline-chain diagram (JT - DONE)

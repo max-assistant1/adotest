@@ -125,6 +125,23 @@ Returns JSON with `.id`, `.fields.System.State` (defaults to the type's first
 state, e.g. `New` / `To Do`), and `.fields.System.WorkItemType`. Read the type
 name from `detect-process` first — passing an unavailable type errors.
 
+### op: update-work-item
+
+Update an existing item's title and/or description (state has its own op:
+`set-state`; tags have `add-tag` / `remove-tag`). `--description` is **HTML**,
+and it **replaces** the whole body — send the complete new description, not a
+fragment:
+
+```bash
+az boards work-item update --id <id> --detect false \
+  --organization "$ORG_URL" \
+  --title "<new title>" --description "<full HTML body>" \
+  --output json
+```
+
+Callers: `create-spike` A3.2 (title retype), `refine-workitem` Step 5's
+stub-fill, `build-from-workitem` Step 7a `edit`.
+
 ### op: link-work-items (parent / child hierarchy)
 
 ADO models the Feature → PBI → Task tree with hierarchy relations. Set the link
@@ -149,8 +166,11 @@ az boards work-item relation list-type --detect false \
 ```
 
 **Gotcha:** the `relation add` JSON output does not reliably echo the new
-relation. Verify with `list-child-work-items` (or
-`work-item show --expand relations`), not the add command's return value.
+relation — never trust the add command's return value. Verify **hierarchy**
+links with `list-child-work-items`. Verify **`related`** links with
+`work-item show --expand relations`, filtering for
+`System.LinkTypes.Related` — `list-child-work-items` filters
+`Hierarchy-Forward` only and is blind to `related` relations.
 
 ### op: list-child-work-items
 
