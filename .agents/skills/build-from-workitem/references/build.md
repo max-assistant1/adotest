@@ -16,6 +16,46 @@
 If the plan exists and the `agent-ready` tag is present (and neither
 `in-progress` nor `pr-opened` is set), proceed with implementation.
 
+### Step 3a: Plan Staleness Gate (Branch C entry)
+
+The `agent-ready` tag approves the plan **as posted** — but the description
+may have been edited after the plan was written (an AC's text changed under
+the same `AC-n` ID leaves Step 7a's coverage check blind). Before anything
+else, verify the plan still matches the contract it was planned against:
+
+1. Read the **planned-against rev** from the plan comment's Provenance
+   section (field owned by `workitem-templating` `build-plan.md`). If the
+   line is absent (a plan predating this contract), the gate cannot run —
+   say so explicitly in the report ("staleness unverified — plan carries no
+   planned-against rev") and proceed; never pretend it was checked.
+2. Compare against the live `System.Rev` (Step 1's fetch). **Equal** →
+   proceed to Step 4. Do **not** use `System.ChangedDate` — tag and state
+   edits rev the item without touching the description (same trap as the A0
+   idempotency note in plan.md).
+3. **Differs** → a rev bump alone is expected (applying `agent-ready` revs
+   the item); fetch the description as of the recorded rev (`azure-devops`
+   `fetch-work-item-revision` op) and diff the **contract sections** against
+   the live description: Story, Context's defined terms, Non-goals,
+   Acceptance Criteria, Constraints. Ignore encoding/whitespace-only
+   differences.
+   - **No contract difference** → proceed to Step 4; note the benign rev
+     drift in the final report.
+   - **Contract difference** → **do not build.** The description edit is
+     human feedback delivered in the body instead of a comment — handle it
+     with Branch B semantics: revise the plan comment in place (steps, AC
+     Traceability, Proposed Task Changes if the slicing is affected), refresh
+     the planned-against rev to the live rev, bump the revision footer, and
+     post a conversation comment quoting what changed (`rev <N> → <M>`,
+     which ACs/sections). Then **stop for re-review**: report that the plan
+     was revised to match the edited description and the human should
+     re-review before re-running. Never remove or touch `agent-ready`
+     (human-only); the next run passes this gate and builds — the stop is
+     what gives the human the look between the revision and the build.
+
+Branch D does **not** re-run this gate: like the Task set (Step 7a), the
+contract settles when Branch C first enters — a mid-build description edit is
+a human intervention to report, not to silently absorb.
+
 ### Step 4: Scope Check
 
 Read the plan comment's **Complexity** and **Confidence** fields.
@@ -111,18 +151,12 @@ For **each** child Task, in plan order:
    the orchestrator's context carries ADO mechanics and every prior Task's
    output, exactly the noise a fresh window avoids. The agent definition owns
    the implementer's working rules and summary format; the packet owns the
-   content. Compose the **task packet** from the step-1 read and pass it
-   inline:
-   - the Task body (Slice / Covers / Out of scope / Independently testable via);
-   - the plan's implementation step(s) and AC-Traceability rows for this Task,
-     with their per-step `files:` pointers;
-   - the PBI's Non-goals and Constraints — the binding decisions;
-   - the verify command as the absolute path to this example's
-     `scripts/verify.sh` plus the mode (e.g. `<example-dir>/scripts/verify.sh
-     precommit`) — runnable from anywhere, including the code repo.
-   Nothing else goes in: no discussion history, no prior Tasks' tool output —
-   the branch's commits are the sibling context, read from the repo
-   just-in-time. Instruct the sub-agent to follow the plan (deviate only if
+   content. Compose the **task packet** per `workitem-templating`
+   [task-packet.md](../../workitem-templating/references/task-packet.md) —
+   the sections, the verbatim-quoting rule (including the full text of every
+   AC the Task covers), and the nothing-else-goes-in exclusion live there —
+   from the step-1 read plus the current plan comment, and pass it inline.
+   Instruct the sub-agent to follow the plan (deviate only if
    it must, and report the deviation for the PR description), keep to minimal
    scope (only what this Task calls for; no unrelated refactors), implement
    the slice and its tests (Step 9's rules bind inside the sub-agent), run

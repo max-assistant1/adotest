@@ -39,9 +39,31 @@ Read these fields from `.fields`:
 | `System.Tags` | `; `-separated tag string — the state machine driver |
 | `System.WorkItemType` | User Story / Bug / Issue / Task / PBI / Spike |
 | `System.AssignedTo` | Assignee |
+| `System.Rev` (also top-level `.rev`) | Revision number — increments on **any** field change: description, tags, and state edits alike. A rev bump therefore does not by itself mean the description changed — diff the description to know (caller: `build-from-workitem` build.md Step 3a). |
 
 If the work item is in a closed/removed state, report that and let the
 orchestrator decide to stop.
+
+### op: fetch-work-item-revision
+
+Fetch a work item **as of a specific revision** — the [Revisions - Get REST
+endpoint](https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/revisions/get)
+via `az devops invoke`; there is no `az boards` equivalent:
+
+```bash
+az devops invoke \
+  --organization "$ORG_URL" --area wit --resource revisions \
+  --route-parameters project="$PROJECT" id=<id> revisionNumber=<rev> \
+  --api-version 7.1-preview --http-method GET -o json
+```
+
+Returns the full work item as it stood at that revision — read the historical
+body from `.fields."System.Description"`. Used to diff a description against
+the revision an artifact was authored from, without trusting
+`System.ChangedDate` (which revs on tag/state edits too — same trap as the
+A0 idempotency note in `build-from-workitem` plan.md).
+
+Callers: `build-from-workitem` build.md Step 3a (plan staleness gate).
 
 ### op: detect-process / list-work-item-types
 

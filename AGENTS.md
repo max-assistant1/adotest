@@ -19,7 +19,7 @@ so each can evolve independently:
 | `review-workitem-pr` | Orchestration (the "when") | Fresh-session, advisory review of a PR against its work item's ACs and the approved plan; posts a verdict comment on the PR. Never merges, never tags. |
 | `pipeline-retro` | Orchestration (the "when") | Learning loop: maps an escaped defect or human correction to the pipeline file that let it through and proposes the minimal edit (human-approved, via PR). |
 | `azure-devops` | Integration (the "how") | The only skill that runs `az`. Fetch/update work items, read/write tags, add/edit comments, hierarchy/provenance links, detect conflicts, create linked PRs, PR threads/comments, resolve identity. |
-| `workitem-templating` | Templating (the "what") | Comment markers, Spike + PBI work-item bodies, AC format, Definition of Ready checklist, build-plan body, feedback/completion comments, E2E attestation, PR review verdict, PR title/body, branch naming. No tracker calls. |
+| `workitem-templating` | Templating (the "what") | Comment markers, Spike + PBI work-item bodies, AC format, Definition of Ready checklist, build-plan body, feedback/completion comments, E2E attestation, PR review verdict, PR title/body, branch naming, per-Task implementer packet, planner spike-context block. No tracker calls. |
 
 ## Workflow Chain
 

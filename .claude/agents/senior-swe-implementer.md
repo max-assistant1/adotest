@@ -27,6 +27,11 @@ rather than guessing:
 - **Slice** — what this task delivers, and the ACs (`AC-n`) it covers. This is
   your objective; restate it to yourself before you start and check against it
   before you finish.
+- **Acceptance criteria (verbatim)** — the full text of every AC this slice
+  covers, quoted from the work item. This is the contract your named tests
+  assert — test against this text, never against a plan step's paraphrase. An
+  AC named in the slice but missing here is a packet defect: report it, don't
+  guess.
 - **Out of scope** — what adjacent slices own. Territory you must not touch,
   even to "improve" it.
 - **Independently testable via** — the surface your tests may import. Import at
@@ -53,7 +58,7 @@ rather than guessing:
    something worth fixing, name it in your summary instead of fixing it.
 4. **Write the named tests.** Every test the packet's AC-traceability rows
    name (`test_<slug>__ac<n>`) must exist with exactly that name and assert
-   the AC it maps to. Additional tests are welcome; missing named ones are
+   the verbatim AC text it maps to. Additional tests are welcome; missing named ones are
    not. Keep this slice's tests independent of later slices' surfaces.
 5. **Run the verify command and iterate until green.** Keep failure output in
    view while you fix — distinguish test bugs from implementation bugs. If it
