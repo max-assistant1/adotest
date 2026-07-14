@@ -1,13 +1,13 @@
 ---
 name: workitem-templating
-description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, and branch naming — plus the cross-skill content contracts (AC format, DoR checklist, marker formats and detection, stub contract, verdict semantics). No tracker calls; no workflow procedures — those live in the orchestrators. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
+description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, branch naming, and the per-Task implementer task packet — plus the cross-skill content contracts (AC format, DoR checklist, marker formats and detection, stub contract, verdict semantics). No tracker calls; no workflow procedures — those live in the orchestrators. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
 ---
 
 # Work Item Templating
 
-This skill owns **all content** the ADO build workflow posts — the full list
-is the Template Routing table below — plus the **cross-skill content
-contracts**: the AC format, the DoR checklist and its Hard/Soft semantics, the
+This skill owns **all content** the ADO build workflow produces — posted to
+the tracker or handed inline to a sub-agent; the full list is the Template
+Routing table below — plus the **cross-skill content contracts**: the AC format, the DoR checklist and its Hard/Soft semantics, the
 marker formats and their detection rules, the stub contract, and the verdict
 semantics. It contains **no tracker calls** (the `azure-devops` skill posts
 whatever this skill produces) and **no workflow procedures** — when and how
@@ -35,6 +35,7 @@ stay Markdown, because PRs render Markdown.
 | --- | --- |
 | Work-item comments and descriptions (all of them) | HTML |
 | PR title/body and PR comments | Markdown |
+| Inline sub-agent prompts (task packet — never posted) | Markdown |
 
 ## Comment Markers
 
@@ -120,3 +121,4 @@ Open the reference for the template you need — don't load them all:
 | Recording that local E2E tests passed | E2E attestation (Markdown, on the PR) | [e2e-attestation.md](references/e2e-attestation.md) |
 | Opening the PR | PR title & body (Markdown) | [pr-title-and-body.md](references/pr-title-and-body.md) |
 | Naming the working branch | Branch naming rules | [branch-naming.md](references/branch-naming.md) |
+| Composing the per-Task implementer packet (build Branch C) | Task packet (Markdown, inline sub-agent prompt — never posted) | [task-packet.md](references/task-packet.md) |

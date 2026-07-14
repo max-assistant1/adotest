@@ -111,18 +111,12 @@ For **each** child Task, in plan order:
    the orchestrator's context carries ADO mechanics and every prior Task's
    output, exactly the noise a fresh window avoids. The agent definition owns
    the implementer's working rules and summary format; the packet owns the
-   content. Compose the **task packet** from the step-1 read and pass it
-   inline:
-   - the Task body (Slice / Covers / Out of scope / Independently testable via);
-   - the plan's implementation step(s) and AC-Traceability rows for this Task,
-     with their per-step `files:` pointers;
-   - the PBI's Non-goals and Constraints — the binding decisions;
-   - the verify command as the absolute path to this example's
-     `scripts/verify.sh` plus the mode (e.g. `<example-dir>/scripts/verify.sh
-     precommit`) — runnable from anywhere, including the code repo.
-   Nothing else goes in: no discussion history, no prior Tasks' tool output —
-   the branch's commits are the sibling context, read from the repo
-   just-in-time. Instruct the sub-agent to follow the plan (deviate only if
+   content. Compose the **task packet** per `workitem-templating`
+   [task-packet.md](../../workitem-templating/references/task-packet.md) —
+   the sections, the verbatim-quoting rule (including the full text of every
+   AC the Task covers), and the nothing-else-goes-in exclusion live there —
+   from the step-1 read plus the current plan comment, and pass it inline.
+   Instruct the sub-agent to follow the plan (deviate only if
    it must, and report the deviation for the PR description), keep to minimal
    scope (only what this Task calls for; no unrelated refactors), implement
    the slice and its tests (Step 9's rules bind inside the sub-agent), run
