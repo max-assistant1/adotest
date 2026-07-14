@@ -118,6 +118,8 @@ Fetch work item + comments + child Tasks
   │   → STOP
   │
   ├─ Plan exists + 'agent-ready' tag + no 'in-progress' or 'pr-opened' tag?
+  │   → Plan staleness gate (Step 3a): description contract changed since
+  │       the plan's recorded rev → revise plan, STOP for re-review
   │   → Run scope check (warn if high complexity)
   │   → Check for conflicting branches/PRs
   │   → BUILD (Steps 6–14): reconcile child Tasks per the approved plan's

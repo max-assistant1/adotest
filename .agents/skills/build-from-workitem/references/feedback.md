@@ -34,5 +34,9 @@ mapping (plan.md A1 step 2a) and update the **Proposed Task Changes** section in
 the same edit — it is part of the plan, and the build applies it verbatim at
 Step 7a after `agent-ready`.
 
+In the same edit, refresh the Provenance section's **planned-against rev** to
+the live `System.Rev` — the revised plan reflects the description as it stands
+now, and the build's staleness gate (build.md Step 3a) anchors on this line.
+
 Report to the user what feedback was addressed and whether the plan changed.
 Stop.

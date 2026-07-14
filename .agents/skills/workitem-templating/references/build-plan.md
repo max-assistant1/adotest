@@ -16,7 +16,11 @@ revision history in the footer.
 </p>
 <h3>Provenance</h3>
 <p>Spike #&lt;id&gt; (investigation) → Feature #&lt;id&gt; (outcome) → <b>this #&lt;id&gt;</b> (build target) → Tasks #&lt;id&gt;/#&lt;id&gt;/…</p>
-<!-- Omit any provenance tier that doesn't exist. -->
+<p>Planned against description rev <code>&lt;System.Rev at the plan's source fetch&gt;</code>.</p>
+<!-- Omit any provenance tier that doesn't exist. The rev line is never
+     omitted: it anchors the plan-staleness gate (owner: build-from-workitem
+     build.md Step 3a). Refresh it on every plan edit that re-read the
+     description (owner: build-from-workitem feedback.md B2). -->
 <h3>Summary</h3>
 <p>&lt;2-3 sentences describing what will be built/changed and the approach&gt;</p>
 <h3>Scope</h3>

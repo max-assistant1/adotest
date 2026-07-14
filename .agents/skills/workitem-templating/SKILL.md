@@ -1,6 +1,6 @@
 ---
 name: workitem-templating
-description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, branch naming, and the per-Task implementer task packet — plus the cross-skill content contracts (AC format, DoR checklist, marker formats and detection, stub contract, verdict semantics). No tracker calls; no workflow procedures — those live in the orchestrators. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
+description: The content templates for the ADO agentic build workflow — comment markers, the Spike stub and PBI work-item bodies, the spike findings and resolution comments, the Definition of Ready checklist, the build-plan comment, feedback responses, the completion comment, the E2E attestation, the PR review verdict, PR title and body, branch naming, the per-Task implementer task packet, and the planner's spike-context block — plus the cross-skill content contracts (AC format, DoR checklist, marker formats and detection, stub contract, verdict semantics). No tracker calls; no workflow procedures — those live in the orchestrators. Trigger keywords - build plan template, work item comment template, spike work item body, PBI template, acceptance criteria format, definition of ready, DoR checklist, PR body template, agent comment marker, build plan format, review verdict template.
 ---
 
 # Work Item Templating
@@ -35,7 +35,7 @@ stay Markdown, because PRs render Markdown.
 | --- | --- |
 | Work-item comments and descriptions (all of them) | HTML |
 | PR title/body and PR comments | Markdown |
-| Inline sub-agent prompts (task packet — never posted) | Markdown |
+| Inline sub-agent prompts (task packet, spike-context block — never posted) | Markdown |
 
 ## Comment Markers
 
@@ -122,3 +122,4 @@ Open the reference for the template you need — don't load them all:
 | Opening the PR | PR title & body (Markdown) | [pr-title-and-body.md](references/pr-title-and-body.md) |
 | Naming the working branch | Branch naming rules | [branch-naming.md](references/branch-naming.md) |
 | Composing the per-Task implementer packet (build Branch C) | Task packet (Markdown, inline sub-agent prompt — never posted) | [task-packet.md](references/task-packet.md) |
+| Passing the spike's findings knowledge to the planner and plan critique (build Branch A) | Spike-context block (Markdown, inline sub-agent prompt — never posted) | [spike-context.md](references/spike-context.md) |
