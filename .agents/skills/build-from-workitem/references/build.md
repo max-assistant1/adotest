@@ -16,6 +16,46 @@
 If the plan exists and the `agent-ready` tag is present (and neither
 `in-progress` nor `pr-opened` is set), proceed with implementation.
 
+### Step 3a: Plan Staleness Gate (Branch C entry)
+
+The `agent-ready` tag approves the plan **as posted** — but the description
+may have been edited after the plan was written (an AC's text changed under
+the same `AC-n` ID leaves Step 7a's coverage check blind). Before anything
+else, verify the plan still matches the contract it was planned against:
+
+1. Read the **planned-against rev** from the plan comment's Provenance
+   section (field owned by `workitem-templating` `build-plan.md`). If the
+   line is absent (a plan predating this contract), the gate cannot run —
+   say so explicitly in the report ("staleness unverified — plan carries no
+   planned-against rev") and proceed; never pretend it was checked.
+2. Compare against the live `System.Rev` (Step 1's fetch). **Equal** →
+   proceed to Step 4. Do **not** use `System.ChangedDate` — tag and state
+   edits rev the item without touching the description (same trap as the A0
+   idempotency note in plan.md).
+3. **Differs** → a rev bump alone is expected (applying `agent-ready` revs
+   the item); fetch the description as of the recorded rev (`azure-devops`
+   `fetch-work-item-revision` op) and diff the **contract sections** against
+   the live description: Story, Context's defined terms, Non-goals,
+   Acceptance Criteria, Constraints. Ignore encoding/whitespace-only
+   differences.
+   - **No contract difference** → proceed to Step 4; note the benign rev
+     drift in the final report.
+   - **Contract difference** → **do not build.** The description edit is
+     human feedback delivered in the body instead of a comment — handle it
+     with Branch B semantics: revise the plan comment in place (steps, AC
+     Traceability, Proposed Task Changes if the slicing is affected), refresh
+     the planned-against rev to the live rev, bump the revision footer, and
+     post a conversation comment quoting what changed (`rev <N> → <M>`,
+     which ACs/sections). Then **stop for re-review**: report that the plan
+     was revised to match the edited description and the human should
+     re-review before re-running. Never remove or touch `agent-ready`
+     (human-only); the next run passes this gate and builds — the stop is
+     what gives the human the look between the revision and the build.
+
+Branch D does **not** re-run this gate: like the Task set (Step 7a), the
+contract settles when Branch C first enters — a mid-build description edit is
+a human intervention to report, not to silently absorb.
+
 ### Step 4: Scope Check
 
 Read the plan comment's **Complexity** and **Confidence** fields.

@@ -46,9 +46,18 @@ through `refine-workitem`. Never plan against a vague PBI.
 ### A1: Analyze the Work Item with Principal Engineer Reviewer
 
 Pass the work item title, description, tags, type, **its child Tasks (id + title +
-description, from Step 1)**, and relevant code references to the
+description, from Step 1)**, and the **spike-context block** to the
 `principal-engineer-reviewer` sub-agent (Agent tool,
-`subagent_type="principal-engineer-reviewer"`). The reviewer runs in the **code
+`subagent_type="principal-engineer-reviewer"`). The spike-context block —
+sections quoted, advisory framing, and the no-spike wording are owned by
+`workitem-templating`
+[spike-context.md](../../workitem-templating/references/spike-context.md) —
+is composed by this step: follow the work item's `related` link (or its
+`Refined from Spike #<id>` footer) to the originating spike, detect its
+findings comment per `workitem-templating` "Detecting markers", and quote the
+block's sections from it. It carries the spike's human decisions and the
+plan's starting code references; the reviewer re-verifies everything against
+the live code. The reviewer runs in the **code
 repo**, which does not contain `ado.config.yml` — so also pass the resolved
 `docs_impact_paths` and `verify.*` values inline (this skill has already read the
 config); do not expect the reviewer to find the config in the code tree.
@@ -105,14 +114,19 @@ Instruct the reviewer to:
 
 Before posting, red-team the draft plan with a **fresh** reviewer instance —
 a second `principal-engineer-reviewer` Task call that receives the work item,
-the draft plan, and the AC-Traceability table, but none of the planning
-conversation. Instruct it to attack, not summarize:
+the draft plan, the AC-Traceability table, and the same **spike-context
+block** A1 received (contract in `workitem-templating`
+[spike-context.md](../../workitem-templating/references/spike-context.md)),
+but none of the planning conversation. Instruct it to attack, not summarize:
 
 1. Which AC could pass its named test while still violating the human's intent?
 2. Which edge cases, failure modes, or interactions does the plan not reach?
 3. Where does the step sequencing hide coupling (a step that can't actually be
    verified independently)?
 4. What would make this change hard to roll back or partially land?
+5. Which spike decision — the proposed approach, or an alternative the
+   findings set aside — does the plan contradict or reverse without declaring
+   it in Risks & Open Questions? (Skip when no spike-context block exists.)
 
 Disposition of findings: anything that changes the work → **amend the plan**
 (steps, scope, test plan, traceability) before posting; anything worth human
@@ -131,7 +145,8 @@ when **all four** checks pass:
 2. **No open questions** — the plan's Reviewed Risks (and any risks/unknowns
    prose) contains **no stakeholder question or unresolved decision** (no item
    phrased as a question, marked "needs stakeholder input", or deferring a
-   probe/decision).
+   probe/decision) **and no declared departure** from the spike's proposed
+   approach — a plan that reverses a spike decision always gets critiqued.
 3. **Coverage traced** — every `[edge]` and `[error]` AC on the work item has
    a row in the AC-Traceability table.
 4. **Slicing confirmed** — the plan's Proposed Task Changes section reads
@@ -150,8 +165,10 @@ edge/error ACs traced, slicing confirmed).` Never skip it under a DoR waiver.
 Using the `workitem-templating` skill's **Build-Plan Comment** template, fill in
 the reviewer's findings — including the **AC Traceability** table (A1 step 10),
 the **Proposed Task Changes** section (A1 step 2a — always present, even if only
-to confirm the slicing), and the **Reviewed Risks** section (A0 Soft failures +
-A1a findings) — and post
+to confirm the slicing), the **Reviewed Risks** section (A0 Soft failures +
+A1a findings), and the Provenance section's **planned-against rev** (the
+`System.Rev` from the Step 1 fetch — the description this plan was built
+from; the build's staleness gate anchors on it, build.md Step 3a) — and post
 it via the `azure-devops` skill's `add-comment` op. This is the canonical plan
 comment, edited in place as the plan evolves.
 
