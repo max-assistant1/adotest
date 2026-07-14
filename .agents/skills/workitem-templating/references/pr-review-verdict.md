@@ -35,7 +35,9 @@ build plan, at commit `<sha>`.
 ### Plan adherence
 
 <"Matches the approved plan." | List each deviation: what the plan said, what
-the diff does, whether the deviation is justified and was noted in the PR body.>
+the diff does, whether the deviation is justified and was noted in the PR body.
+A change implementing one of the work item's stated Non-goals is always a
+deviation — name the non-goal it violates.>
 
 ### Findings
 
@@ -55,7 +57,7 @@ suggestions. Omit the section if empty.>
 - **APPROVE WITH NOTES** — every AC met; only soft notes or justified
   deviations remain.
 - **REQUEST CHANGES** — any AC partial/not-met, any unjustified plan deviation,
-  or any correctness finding.
+  any change implementing a stated non-goal, or any correctness finding.
 
 The verdict is **advisory**: the human merge decision remains the gate (the
 board's PR-completion policy closes the work item). (Reviewer boundaries:

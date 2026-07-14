@@ -35,7 +35,12 @@ State, in one sentence each:
    the chain backwards: PR review → build/verify → plan (critique,
    traceability) → DoR gate → refinement interrogation → spike. The owner is
    the **earliest** stage that could have caught it — fixing it there is
-   cheaper than everywhere downstream.
+   cheaper than everywhere downstream. For refinement-stage decisions, the
+   evidence is the PBI's **refinement-summary comment(s)**
+   (`markers.refinement_summary`, via `fetch-comments`): they record which
+   questions were asked, what the human answered, and which defaults were
+   accepted silently — so you can tell a wrong question, a wrong answer, and
+   an unasked question apart.
 
 If the evidence doesn't clearly identify a stage, stop and say so — do not
 invent a lesson. One-off human preference with no recurrence risk is not a

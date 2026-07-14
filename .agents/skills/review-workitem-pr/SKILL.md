@@ -58,6 +58,8 @@ Fetch the work item (`fetch-work-item`) and its comments (`fetch-comments`).
 Extract:
 
 - The **acceptance criteria** (`AC-n` entries) from the description.
+- The **Non-goals** from the description — the review checks that no change
+  implements one (Step 3, pass 2).
 - The **plan comment** (the `markers.plan` token — detection rules in
   `workitem-templating`, "Detecting markers"), including its
   **AC Traceability** table and any **deviations** noted in the PR body.
@@ -77,17 +79,31 @@ hunks — before judging anything.
 
 Use the Agent tool with the `principal-engineer-reviewer` sub-agent for the
 heavy reading, instructing it to return the three verdicts below with
-file:line evidence. It runs in the **code repo**; pass the ACs, the plan
-comment text, and the diff summary inline (it cannot read ADO).
+file:line evidence. It runs in the **code repo**; pass the ACs, the
+Non-goals, the plan comment text, and the diff summary inline (it cannot
+read ADO).
 
 1. **AC verification** — for each `AC-n`: does the diff implement the behavior,
    and does the named test (`test_<slug>__ac<n>`, per the traceability table)
    actually assert it? Verdict per AC: `met` / `partial` / `not met`, each with
    evidence (`file:line`, test name). Run the named tests if the toolchain is
    available: `scripts/verify.sh precommit` from the example dir — it runs
-   `verify.precommit` (`ado.config.yml`) inside the code repo.
-2. **Plan adherence** — diff vs the plan's Scope + Implementation Steps. Every
-   deviation: was it noted in the PR body, and is it justified?
+   `verify.precommit` (`ado.config.yml`) inside the code repo. If the PR
+   carries an **E2E attestation** comment (`list-pr-threads`; format in
+   `workitem-templating`
+   [e2e-attestation.md](../workitem-templating/references/e2e-attestation.md)
+   — `markers.conversation` plus its attestation heading), do **not** take it
+   on faith: it is the *building agent's* self-attestation, and this review
+   exists to be independent of that agent. Re-run `scripts/verify.sh e2e` at
+   the PR's head commit. A failing re-run is a **Finding**; if the re-run
+   cannot execute here (e.g. `verify.e2e` no longer configured, missing local
+   dependency), say so in **Notes** — "attestation present but unverified" —
+   never silently treat the attestation as verification.
+2. **Plan adherence and scope** — diff vs the plan's Scope + Implementation
+   Steps. Every deviation: was it noted in the PR body, and is it justified?
+   Then check the work item's **Non-goals**: no change may implement a stated
+   non-goal — scope creep is a deviation even when it stays inside the
+   planned files, and it is *not* justified by being useful.
 3. **Findings** — correctness defects in the changed code, most severe first,
    each with a concrete failure scenario. Quality nitpicks go to Notes, not
    Findings.

@@ -15,7 +15,7 @@ User: "Build from work item #42"
 4. Reviewer produces a plan: `feat`, Medium complexity, 3 steps, unit +
    integration tests.
 5. Post the plan comment with the plan marker.
-6. Add `review-ready` tag.
+6. Swap tags: add `plan-ready`, remove refine's `review-ready`.
 7. Report: "Plan posted on work item #42. Awaiting review."
 
 ### Second run — human left feedback
@@ -62,7 +62,7 @@ User: "Build #42"
 10. E2E skipped (no changed path matches `e2e_trigger_paths`).
 11. Push; create PR linked via `--work-items 42`.
 12. Post completion comment on the work item with the PR link.
-13. Tags: remove `in-progress` + `review-ready` (REST replace, preserve
+13. Tags: remove `in-progress` + `plan-ready` (REST replace, preserve
     `agent-ready`), add `pr-opened`.
 14. Report the PR (constructed web URL) and work-item URLs.
 

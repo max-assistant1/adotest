@@ -54,7 +54,8 @@ User provides related stub/PBI ID(s) (or, fallback, a plain-language description
   ├─ 2b: Adversarial draft critique per no-spike unit (spike provenance → skip)
   ├─ 3: Optional shared preamble, then ONE round per unit … then, per unit:
   ├─ 4:   Author + self-check against the DoR (Hard failure → do NOT create)
-  ├─ 5:   Create/fill the unit + child Tasks; tag review-ready
+  ├─ 5:   Create/fill the unit + child Tasks; post the refinement
+  │        summary; tag review-ready
   └─ 6: Report the whole set — URLs and next steps
 ```
 
@@ -87,8 +88,9 @@ report and stop. Two accepted inputs:
 that item: resolve it via `create-spike` first (a human applies `spike-pbi`;
 resolve creates the stubs; a spike closed unresolved is reopened first).
 
-**Already-refined guard.** A unit that carries the `review-ready` or
-`agent-ready` tag, a Definition-of-Ready **Record Block** in its body, or
+**Already-refined guard.** A unit that carries the `review-ready`,
+`plan-ready`, or `agent-ready` tag, a Definition-of-Ready **Record Block** in
+its body, or
 existing child Tasks has been refined before (or hand-decomposed — same
 risk). Never silently refine it again — report why and stop for that item —
 unless an explicit re-refinement signal is present, either of:
@@ -195,8 +197,9 @@ then run the **Definition of Ready** checklist:
 ## Step 5: Create the Work Items
 
 Runs per unit, immediately after its Step 4 — never batched. The op sequence
-— type detection, fill-or-create, child Tasks, links, tagging, ado-ops
-delegation, and the death/resume rule this timing buys — is owned by
+— type detection, fill-or-create, child Tasks, links, tagging, the
+refinement-summary record, ado-ops delegation, and the death/resume rule this
+timing buys — is owned by
 **[references/create.md](references/create.md)**; open it.
 
 ## Step 6: Report

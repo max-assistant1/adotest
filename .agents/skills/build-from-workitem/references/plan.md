@@ -172,11 +172,14 @@ from; the build's staleness gate anchors on it, build.md Step 3a) — and post
 it via the `azure-devops` skill's `add-comment` op. This is the canonical plan
 comment, edited in place as the plan evolves.
 
-### A3: Add the `review-ready` Tag
+### A3: Add the `plan-ready` Tag
 
-Use the `azure-devops` skill's `add-tag` op to add `review-ready`. The tag may
-already be present (e.g. applied by `refine-workitem` at creation) — the union
-add is then a harmless no-op. (Add-vs-remove mechanics are owned by the
-`azure-devops` skill — see its `add-tag` / `remove-tag` ops.)
+Add `plan-ready` — the plan now awaits human review. If the unit still
+carries `review-ready` (applied by `refine-workitem`; it meant the *PBI*
+awaited review), remove it in the same update: the plan supersedes it, and
+the board should show exactly one awaiting-review state, so a human can tell
+which review is owed. Removal requires the REST `op: replace` path —
+add-vs-remove mechanics are owned by the `azure-devops` skill (`add-tag` /
+`remove-tag` ops); re-read fresh tags first and preserve everything else.
 
 Report to the user that the plan has been posted and is awaiting review. Stop.

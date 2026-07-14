@@ -82,7 +82,8 @@ Workflow state rides on **work-item Tags** (configured in `ado.config.yml`):
 | Tag | Meaning |
 | --- | --- |
 | `triage-needed` | Not yet triaged — build skill stops. Human-applied; no skill in this example sets it (triage is out of scope). |
-| `review-ready` | Plan (build) or findings (spike) posted, awaiting human review. |
+| `review-ready` | Refined PBI (refine) or spike findings (spike) posted, awaiting human review. |
+| `plan-ready` | Build plan posted, awaiting human review; replaces `review-ready` when the plan lands (build). |
 | `agent-ready` | **Human-only gate.** Authorizes the agent to build. An agent must never apply this tag. |
 | `in-progress` | Build underway. |
 | `pr-opened` | PR created and linked to the work item. |

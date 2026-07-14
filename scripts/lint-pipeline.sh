@@ -44,14 +44,15 @@ for tok in build-from-workitem-agent pr-review-agent create-spike-agent refineme
         | xargs grep -ln -- "$tok" 2>/dev/null || true)
   [ -n "$hits" ] && say_fail "token '$tok' restated outside its owners:" $hits
 done
-# markers.plan ('build-plan') and markers.findings ('spike-findings') collide
-# with the build-plan.md / spike-findings.md filenames, so only rendered-marker
-# usage is flagged.
+# markers.plan ('build-plan'), markers.findings ('spike-findings'), and
+# markers.refinement_summary ('refinement-summary') collide with their
+# reference filenames, so only rendered-marker usage is flagged.
 hits=$(printf '%s\n' $rule_files \
       | grep -v '^\.agents/skills/workitem-templating/' \
       | xargs grep -ln -e '🏗️ build-plan' -e '<b>build-plan</b>' \
-                     -e '🔍 spike-findings' -e '<b>spike-findings</b>' 2>/dev/null || true)
-[ -n "$hits" ] && say_fail "rendered plan/findings marker outside workitem-templating:" $hits
+                     -e '🔍 spike-findings' -e '<b>spike-findings</b>' \
+                     -e '📋 refinement-summary' -e '<b>refinement-summary</b>' 2>/dev/null || true)
+[ -n "$hits" ] && say_fail "rendered plan/findings/refinement marker outside workitem-templating:" $hits
 
 # 3 ── parameter literals only in their owner ─────────────────────────────────
 # DoR size caps (DoR-13 + checklist-length cap) → definition-of-ready.md

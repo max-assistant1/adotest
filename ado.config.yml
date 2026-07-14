@@ -22,7 +22,8 @@ repository: max-assistant                     # Azure Repos Git repository name
 # decisions an agent must never apply (see create-spike).
 tags:
   triage_needed: triage-needed   # human-applied; no skill in this example sets it
-  review_ready: review-ready
+  review_ready: review-ready     # refined PBI (refine) or spike findings (spike) awaiting human review
+  plan_ready: plan-ready         # build plan posted, awaiting human review (build-from-workitem)
   agent_ready: agent-ready       # HUMAN-ONLY — authorizes a build
   in_progress: in-progress
   pr_opened: pr-opened
@@ -42,6 +43,7 @@ markers:
   pr_review: pr-review-agent              # the PR review verdict (PR comment)
   findings: spike-findings                # the single, edited-in-place spike findings comment
   spike_conversation: create-spike-agent  # every other create-spike work-item comment
+  refinement_summary: refinement-summary  # the per-refinement decision record (refine-workitem)
 tokens:
   refinement_needed: refinement-needed    # DoR-gate failure notice (rides on markers.conversation)
   dor_waiver: dor-waiver                  # HUMAN-ONLY — overrides the DoR gate; agents never post it

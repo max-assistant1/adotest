@@ -7,7 +7,7 @@
 >   only proceeds because a human already applied it; if it is absent, stop and wait.
 > - **Tag writes are read-modify-write, and removal is asymmetric.** *Adding* a tag
 >   (e.g. `pr-opened`) is a simple `--fields` union add, but *removing* one (e.g.
->   `in-progress`/`review-ready`) requires the REST `op: replace` path with a
+>   `in-progress`/`plan-ready`) requires the REST `op: replace` path with a
 >   `vso.work_write` PAT. Always re-read fresh tags first and **preserve the
 >   human-applied `agent-ready`**; never drop it.
 
@@ -317,10 +317,11 @@ runner summary. Include every test that ran; note skips and why.
 
 #### Update tags
 
-Remove `in-progress` and `review-ready`, and add `pr-opened`. Per the tag
-asymmetry rule (header above; mechanics in `azure-devops` `remove-tag`), do
-it as a **single** REST `op: replace` to the final rebuilt string (here
-`agent-ready; pr-opened`) — one call drops both tags and adds `pr-opened`.
+Remove `in-progress` and `plan-ready` (and any leftover `review-ready`, e.g.
+from a plan predating the `plan-ready` split), and add `pr-opened`. Per the
+tag asymmetry rule (header above; mechanics in `azure-devops` `remove-tag`),
+do it as a **single** REST `op: replace` to the final rebuilt string (here
+`agent-ready; pr-opened`) — one call drops the old tags and adds `pr-opened`.
 Re-read fresh tags first and **preserve the human-applied `agent-ready`**.
 
 #### Report

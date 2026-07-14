@@ -109,7 +109,7 @@ Fetch work item + comments + child Tasks
   │   → Adversarial plan critique (fresh reviewer; amend plan / Reviewed Risks)
   │   → Post plan comment (incl. provenance + child-Task mapping +
   │       proposed Task changes + traceability)
-  │   → Add 'review-ready' tag
+  │   → Swap tags: add 'plan-ready', remove refine's 'review-ready'
   │   → STOP
   │
   ├─ Plan exists + new human comments since the last agent activity?
@@ -176,8 +176,8 @@ Using the state machine above, decide based on:
 1. Whether a plan comment exists.
 2. Whether any human comment is newer than the last agent activity (plan
    `modifiedDate` or the newest conversation comment's `createdDate`).
-3. Which tags are present (`review-ready`, `agent-ready`, `in-progress`,
-   `pr-opened`).
+3. Which tags are present (`review-ready`, `plan-ready`, `agent-ready`,
+   `in-progress`, `pr-opened`).
 
 Follow the appropriate branch below.
 

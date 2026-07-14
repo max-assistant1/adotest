@@ -156,7 +156,7 @@ Run `build-from-workitem` against the refined PBI. Evaluate:
   **Reviewed Risks** is present and explicit either way. Judge the critique on
   substance: did it probe how the length budget interacts with uniqueness and
   with the existing helpers' behavior, or did it rubber-stamp?
-- `review-ready` added; the skill STOPs.
+- `plan-ready` added (and refine's `review-ready` removed); the skill STOPs.
 
 ### Phase 6 — Human gate
 STOP. Report the plan comment. Ask the human to review and apply

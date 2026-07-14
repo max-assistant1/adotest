@@ -82,6 +82,17 @@ comment. First element:
 <blockquote>🔍 <b>create-spike-agent</b></blockquote>
 ```
 
+**Refinement-summary marker** (`markers.refinement_summary`) — the
+`refine-workitem` decision record, one comment per refinement session, posted
+after the unit is created/filled. Never edited in place: a re-refinement posts
+a **new** summary, so multiple matches are expected — the newest describes the
+current body; older ones are the decision history `pipeline-retro` reads.
+First element:
+
+```html
+<blockquote>📋 <b>refinement-summary</b></blockquote>
+```
+
 Two secondary tokens ride on the conversation marker rather than defining new
 markers: `tokens.refinement_needed` (a DoR-gate failure notice) and
 `tokens.dor_waiver` (**human-only**; never posted by an agent). Both are owned
@@ -114,6 +125,7 @@ Open the reference for the template you need — don't load them all:
 | Posting or amending the spike investigation findings, or responding to spike feedback | Findings comment (HTML, findings marker) + spike feedback response (HTML, spike-conversation marker) | [spike-findings.md](references/spike-findings.md) |
 | Resolving a spike (human applied an outcome tag) | Resolution comments + PBI stub body (HTML) | [spike-resolution.md](references/spike-resolution.md) |
 | Creating the buildable PBI + child Tasks from a refined spike | PBI work-item body + AC format + Task body (HTML, description — no marker) | [pbi-work-item.md](references/pbi-work-item.md) |
+| Recording the interrogation round on a refined PBI (questions, answers, accepted defaults) | Refinement-summary comment (HTML, refinement-summary marker) | [refinement-summary.md](references/refinement-summary.md) |
 | Checking whether a PBI is ready to plan against, or reporting that it isn't | Definition of Ready checklist, Record Block, Refinement-Needed comment | [definition-of-ready.md](references/definition-of-ready.md) |
 | Posting or revising the implementation plan | Build-plan comment (HTML, plan marker) | [build-plan.md](references/build-plan.md) |
 | Posting the review verdict on a PR | PR review verdict (Markdown, PR-review marker) | [pr-review-verdict.md](references/pr-review-verdict.md) |

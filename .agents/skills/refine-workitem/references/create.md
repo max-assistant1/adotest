@@ -13,7 +13,8 @@ complete and `review-ready`, the remaining units are still stubs safely
 blocked by the DoR gate, and a re-run against the remaining IDs starts clean
 (re-passing an already-completed ID is caught by SKILL.md Step 1's
 already-refined guard). Refinement stays stateless — no tags or markers track
-session progress.
+session progress. (The refinement-summary comment, item 5 below, is a decision
+*record*, not state: nothing reads it to decide a next action.)
 
 ## The op sequence
 
@@ -51,6 +52,19 @@ session progress.
    one exists (including a container created by a Step 2a split). For a
    stub-fill, the `related` link already exists — a no-op. A human-authored
    PBI with no spike has no `related` link to make.
+5. **Post the refinement summary** — the `workitem-templating`
+   **Refinement Summary** comment
+   ([refinement-summary.md](../../workitem-templating/references/refinement-summary.md),
+   HTML, `markers.refinement_summary`), posted via the `azure-devops`
+   `add-comment` op. It records the unit's round: every question asked (with
+   the options offered and the answer), every recommended default accepted
+   without a question — both slot-losers and critique findings resolved as
+   defaults — and any shared-preamble answers folded into this unit. This is
+   the durable rationale record `pipeline-retro` uses to trace a
+   refinement-stage decision; the PBI body carries the *outcomes* and must
+   still stand alone (SKILL.md Design Principle 3). On a re-refinement, post a
+   **new** summary — never edit the previous one (multiple-comment semantics:
+   `workitem-templating` "Comment Markers").
 
 A trivially small unit may be created **single-slice** (no child Tasks) — then
 the PBI body must say so explicitly (DoR-9).
@@ -63,7 +77,9 @@ batch — prefer the `ado-ops` sub-agent per the `azure-devops` skill's
 recovery live there). Item 1 stays inline — its output drives this skill's own
 decisions. Item 2's fill variant is an update to an existing item plus an
 `add-tag`, neither of which the ado-ops manifest expresses — run it inline and
-delegate only items 3–4. Likewise on a re-refinement: the reconcile's Task
+delegate only items 3–4. Item 5 also stays inline: comments are not in the
+ado-ops manifest, and the summary's content comes from this session's round.
+Likewise on a re-refinement: the reconcile's Task
 updates run inline; delegate only the creates. Fold the returned IDs into
 Step 6.
 

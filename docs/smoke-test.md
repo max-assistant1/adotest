@@ -117,8 +117,8 @@ and the concrete change it recommends.
 ### Phase 3 — Plan (Branch A)
 Run `build-from-workitem` against the buildable unit. Follow the skill. Evaluate:
 does it fetch the item + comments + child Tasks, find no plan, analyze via
-`principal-engineer-reviewer`, post the build-plan comment, add the `review-ready`
-tag, and STOP? Does the plan actually reflect the child Tasks and the spike →
+`principal-engineer-reviewer`, post the build-plan comment, add the `plan-ready`
+tag (removing any `review-ready`), and STOP? Does the plan actually reflect the child Tasks and the spike →
 feature → unit provenance? Record any divergence between what the skill promises
 and what happens.
 
@@ -135,7 +135,7 @@ Once `agent-ready` is present, run the build per the skill:
 - Only after all Tasks are done: run `verify.precommit` (and E2E if triggered)
   with the skill's retry loop, commit with `AB#<unit-id>`, push.
 - Open one PR linked to the buildable unit (`--work-items <unit-id>`).
-- Post the completion comment; update tags (remove `in-progress` + `review-ready`,
+- Post the completion comment; update tags (remove `in-progress` + `plan-ready`,
   add `pr-opened`). Report the PR + work-item URLs.
 
 Record every point where the skill gave no guidance for the hierarchy or the
